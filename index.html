@@ -240,6 +240,7 @@ nav.tabs .sc em{font-style:normal;margin-top:36px}
   <video id="vid" playsinline muted autoplay></video>
   <canvas id="ov"></canvas>
   <div class="fb" id="fb"></div>
+  <button id="scBan" hidden></button>
   <div id="flash"></div>
   <div class="top">
     <button class="cb" id="scClose" aria-label="Close scanner"></button>
@@ -427,6 +428,13 @@ nav.tabs .sc em{font-style:normal;margin-top:36px}
 #scAsk em{font-style:normal}
 #scAsk:active{transform:scale(.94)}
 .inl{animation:rise .3s var(--ease)}
+
+#scBan{position:absolute;left:14px;right:14px;top:calc(var(--sat) + 66px);z-index:3;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);color:var(--ink);border-radius:16px;padding:10px 12px;font-size:13px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#scBan[hidden]{display:none}
+#scBan .i:first-child{color:#B98500}#scBan span{flex:1}
+.sprow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
+.sprow span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sprow b{white-space:nowrap}
+.steps .i{color:var(--g)}
 #toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--sab) + 20px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease);z-index:120;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -458,7 +466,7 @@ const AV=(s,c='',on=true)=>`<span class="av" style="width:${s}px;height:${s}px">
 const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',jobs:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5v14l11-7z"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 6-6 6 6 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',speak:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>',cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',drill:'<path d="M3 8h11v6H3zM14 10h4l3 1v0l-3 1h-4M7 14v6h4l-1-6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>'};
 const ico=(n,s=22,w=1.8)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
 
-const SEV={critical:{c:'#E5484D',t:'Critical',w:3.2},high:{c:'#F76B15',t:'High',w:2},medium:{c:'#FFC21A',t:'Medium',w:1},low:{c:'#2F5BFF',t:'Low',w:.4},ok:{c:'#12B76A',t:'Good',w:0},none:{c:'#A3A8B1',t:'Object',w:0}};
+const SEV={critical:{c:'#E5484D',t:'Critical',w:3.2},high:{c:'#F76B15',t:'High',w:2},medium:{c:'#FFC21A',t:'Medium',w:1},low:{c:'#2F5BFF',t:'Low',w:.4},ok:{c:'#12B76A',t:'Good',w:0},fix:{c:'#5B7CFF',t:'Fitting',w:0},none:{c:'#A3A8B1',t:'Object',w:0}};
 const sev=s=>SEV[String(s||'').toLowerCase()]?String(s).toLowerCase():'medium';
 const COND={good:'ok',fair:'medium',poor:'high',unsafe:'critical'};
 const TRADES=['Owner / Manager','Foreman','Builder','Bricklayer','Painter','Plumber','Electrician','Carpenter','Tiler','Roofer','Plasterer','Welder','General hand'];
@@ -473,9 +481,9 @@ const SAMPLE_JOBS=[
  {id:'j3',name:'Ridge Road offices',client:'Umhlanga Props',phone:'',addr:'Umhlanga, Durban',type:'Ceilings and lighting',start:'2027-01-12',due:'2027-01-22',budget:120000,status:'quote',crew:['Thabo','Sipho'],notes:'',sample:true}];
 const SAMPLE_CREW=[{id:'c1',name:'Sipho',trade:'Builder',rate:450},{id:'c2',name:'Johan',trade:'Painter',rate:400},{id:'c3',name:'Ayanda',trade:'Plumber',rate:550},{id:'c4',name:'Thabo',trade:'General hand',rate:300}];
 const SAMPLE_TOOLS=[{id:'t1',name:'Hammer drill (SDS)',holder:'',status:'store'},{id:'t2',name:'Angle grinder 230 mm',holder:'Sipho',status:'out'},{id:'t3',name:'Extension ladder 6 m',holder:'',status:'store'},{id:'t4',name:'Laser level',holder:'Johan',status:'out'},{id:'t5',name:'Concrete mixer',holder:'',status:'store'}];
-const DEF={user:null,scans:[],jobs:SAMPLE_JOBS,checks:{},calc:{},chat:[],diary:[],orders:[],crew:SAMPLE_CREW,att:{},tools:SAMPLE_TOOLS,wx:null,settings:{voice:true,demo:false,interval:3},ai:{provider:'gemini',key:'',fast:'',smart:'',nt:{}}};
+const DEF={user:null,scans:[],jobs:SAMPLE_JOBS,checks:{},calc:{},chat:[],diary:[],orders:[],crew:SAMPLE_CREW,att:{},tools:SAMPLE_TOOLS,wx:null,settings:{voice:true,interval:2,accurate:false},ai:{provider:'gemini',key:'',fast:'',smart:'',nt:{},ms:0},wxLoc:null};
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
-S=Object.assign(structuredClone(DEF),S);S.settings=Object.assign({},DEF.settings,S.settings);S.ai=Object.assign({},DEF.ai,S.ai);S.ai.nt=S.ai.nt||{};
+S=Object.assign(structuredClone(DEF),S);S.settings=Object.assign({},DEF.settings,S.settings);S.ai=Object.assign({},DEF.ai,S.ai);S.ai.nt=S.ai.nt||{};if(S.settings.interval>3)S.settings.interval=2;
 S.jobs.forEach(j=>{j.crew=j.crew||[];j.status=j.status||'live'});
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){S.scans=S.scans.slice(0,6);S.diary.forEach(d=>d.photos=(d.photos||[]).slice(0,1));try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){toast('Phone storage is full. Delete some scans.')}}}
 
@@ -516,9 +524,10 @@ async function gemInteract(model,o){
   if(!t)throw new AIErr('The AI sent an empty reply',200,'empty');return t;
 }
 const skippable=e=>e.status===404||(e.status===400&&/not found|not supported|unknown model|not available|unsupported/i.test(e.message)&&!/api key/i.test(e.message))||(e.status===429&&/limit: ?0\b|free_tier/i.test(e.message));
+function withFirst(run,parent,ms=15000){const c=new AbortController();const kill=()=>c.abort();parent&&parent.addEventListener('abort',kill);let t=setTimeout(kill,ms);const got=()=>{if(t){clearTimeout(t);t=null}};return run(c.signal,got).finally(()=>{if(t)clearTimeout(t);parent&&parent.removeEventListener('abort',kill)})}
 async function gemini(o){
   const slot=o.smart?'smart':'fast';const list=[...new Set([S.ai[slot],...(o.smart?GEM_SMART:GEM_FAST)].filter(Boolean))];
-  if(o.onText){try{return await gemPost(list[0],o,true,o.onText)}catch(e){if(e.name==='AbortError')throw e;if(!skippable(e)&&e.status!==400&&e.code!=='empty'&&!/fetch|body|stream/i.test(e.message))throw e}}
+  if(o.onText){try{return await withFirst((sig,got)=>gemPost(list[0],{...o,signal:sig},true,t=>{got();o.onText(t)}),o.signal)}catch(e){if(o.signal?.aborted)throw e;if(e.status===429||e.status===401||e.status===403||/api key/i.test(e.message))throw e}}
   let last;
   for(const m of list){
     try{const t=await gemPost(m,o,false);if(S.ai[slot]!==m){S.ai[slot]=m;save()}o.onText&&o.onText(t);return t}
@@ -536,17 +545,53 @@ async function claude(o){
   if(!r.ok)throw new AIErr(j?.error?.message||('HTTP '+r.status),r.status);
   const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');o.onText&&o.onText(t);return t;
 }
+const GROQ='https://api.groq.com/openai/v1/chat/completions';
+const GROQ_M=['qwen/qwen3.8-27b','qwen/qwen3.6-27b','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'];
+const unthink=t=>String(t).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim();
+async function groqPost(model,o,stream,onText){
+  const content=o.image64?[{type:'text',text:o.prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+o.image64}}]:o.prompt;
+  const messages=[...(o.system?[{role:'system',content:o.system}]:[]),...(o.history||[]).map(h=>({role:h.role,content:h.content})),{role:'user',content}];
+  const body={model,messages,max_tokens:o.max||1024,temperature:o.json?.2:.6};
+  if(o.json)body.response_format={type:'json_object'};if(stream)body.stream=true;
+  if(/qwen/.test(model)&&!S.ai.nt[model])body.reasoning_effort='none';
+  const r=await fetch(GROQ,{method:'POST',signal:o.signal,headers:{'content-type':'application/json',authorization:'Bearer '+S.ai.key},body:JSON.stringify(body)});
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new AIErr(j?.error?.message||('HTTP '+r.status),r.status);if(r.status===400&&/reasoning/i.test(e.message)&&!S.ai.nt[model]){S.ai.nt[model]=true;save();return groqPost(model,o,stream,onText)}throw e}
+  if(!stream){const j=await r.json().catch(()=>({}));const t=unthink(j.choices?.[0]?.message?.content||'');if(!t)throw new AIErr('The AI sent an empty reply',200,'empty');return t}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;
+      try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t){out+=t;const u=unthink(out);if(u&&onText)onText(u)}}catch(e){}}}
+  out=unthink(out);if(!out)throw new AIErr('The AI sent an empty reply',200,'empty');return out;
+}
+const gskip=e=>e.status===404||(e.status===400&&/model|decommission|not found|does not exist|not support|image/i.test(e.message)&&!/api key/i.test(e.message));
+async function groq(o){
+  const list=[...new Set([o.smart?S.ai.smart:'',S.ai.fast,...GROQ_M].filter(Boolean))];
+  if(o.onText){try{return await withFirst((sig,got)=>groqPost(list[0],{...o,signal:sig},true,t=>{got();o.onText(t)}),o.signal)}catch(e){if(o.signal?.aborted)throw e;if(e.status===429||e.status===401||e.status===403)throw e}}
+  let last;for(const m of list){try{const t=await groqPost(m,o,false);if(!S.ai.fast){S.ai.fast=m;save()}o.onText&&o.onText(t);return t}catch(e){last=e;if(e.name==='AbortError')throw e;if(!gskip(e))throw e}}
+  throw last||new AIErr('No Groq vision model available on this key');
+}
+function testImg(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d8cdbd';x.fillRect(0,0,256,256);x.fillStyle='#7a4a2a';x.fillRect(84,36,92,208);x.fillStyle='#c9a227';x.beginPath();x.arc(160,140,6,0,7);x.fill();return c.toDataURL('image/jpeg',.7).split(',')[1]}
+async function speedTest(onProg){
+  const img=testImg(),prov=S.ai.provider;
+  const cands=prov==='groq'?GROQ_M:prov==='claude'?['claude-haiku-5-5']:[...new Set([...GEM_FAST,...GEM_SMART])];
+  const res=[];const o={prompt:'Identify the main object. JSON only: {"items":[{"label":"","box_2d":[0,0,0,0]}]}',image64:img,json:true,max:150};
+  await Promise.all(cands.map(async m=>{const t0=performance.now();try{const t=prov==='groq'?await groqPost(m,o,false):prov==='gemini'?await gemPost(m,o,false):await claude(o);pj(t);res.push({m,ms:performance.now()-t0})}catch(e){res.push({m,ms:Infinity,err:e})}onProg&&onProg(res)}).map(p=>Promise.race([p,sleep(25000)])));
+  const ok=res.filter(r=>isFinite(r.ms)).sort((a,b)=>a.ms-b.ms);
+  if(ok.length){S.ai.fast=ok[0].m;S.ai.smart=(prov==='gemini'?(ok.find(r=>/flash$|flash-preview/.test(r.m)&&r.ms<ok[0].ms*2.5)||{}).m:'')||ok[0].m;S.ai.ms=Math.round(ok[0].ms);save()}
+  return {ok,res};
+}
+
 function ask(o){
   const ctl=new AbortController();const tm=o.timeout?setTimeout(()=>ctl.abort(),o.timeout):null;
   if(o.signal)o.signal.addEventListener('abort',()=>ctl.abort());
-  const p=(S.ai.provider==='claude'?claude:gemini)({...o,signal:ctl.signal});
+  const p=({claude,groq,gemini}[S.ai.provider]||gemini)({...o,signal:ctl.signal});
   return p.catch(e=>{if(e.name==='AbortError')throw new AIErr(o.signal?.aborted?'Cancelled':'The AI took too long. Try again, or move closer and use better light.',408,'timeout');throw e}).finally(()=>tm&&clearTimeout(tm));
 }
 function pj(t){t=String(t).replace(/```(json)?/g,'');const a=t.search(/[\[{]/);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a<0||b<a)throw new Error('Could not read the AI reply');const v=JSON.parse(t.slice(a,b+1));return Array.isArray(v)?{items:v}:v}
 function aiMsg(e){const m=String(e?.message||e||'');
   if(e?.status===429)return 'Free AI limit reached for the moment. Wait a minute and try again.';
   if(/api key not valid|invalid.*key|API_KEY_INVALID|authentication|x-api-key/i.test(m)||e?.status===401||e?.status===403)return 'The AI key is not working. Check it in Profile → AI connection.';
-  if(/failed to fetch|network/i.test(m))return 'No internet connection, or the AI could not be reached.';
+  if(/failed to fetch|network|load failed/i.test(m))return S.ai.provider==='groq'?'Groq could not be reached from this app (or no internet). Try Google Gemini instead.':'No internet connection, or the AI could not be reached.';
   return m.length>140?m.slice(0,140)+'…':m}
 
 const KB=`You are ${BOT}, a master builder and registered building inspector with 30 years on South African residential and commercial sites. You know thoroughly: the National Building Regulations and Building Standards Act 103 of 1977 and SANS 10400 (Part A general and plan approval, B structural design, H foundations, J floors, K walls, L roofs, M stairways, N glazing, O lighting and ventilation, P drainage, Q non-water-borne sanitation, T fire protection, XA energy usage); NHBRC home builder registration, enrolment and warranty rules; the Occupational Health and Safety Act 85 of 1993 and Construction Regulations 2014 (fall protection plans above 2 m, scaffolding inspections, health and safety files, competent persons); Electrical Installation Regulations 2009 and SANS 10142-1 (only registered persons work on fixed wiring; Certificate of Compliance on alteration or property sale); SANS 10252-1 water supply, SANS 10254 fixed electric storage water heaters (drip trays, vacuum breakers, pressure control valves), PIRB-registered plumbers and plumbing CoCs; SANS 10160 actions on structures; SANS 10082 timber-framed roofs; SANS 10137 glazing; SANS 2001 construction works; municipal by-laws; ECSA-registered engineers for structural sign-off; COIDA for workers. You recognise SA building practice on sight: clay and cement stock bricks, face brick, maxi bricks, cavity walls, plaster and skim, IBR, corrugated and Klip-Lok sheeting, concrete and clay roof tiles, Chromadek, gypsum ceilings with brandering, Rhinoboard, meranti and hollow-core doors, steel and aluminium window frames, burglar bars, DB boards with earth leakage, 3-pin SA sockets, geysers in roof spaces. You price in rand at typical current retail and know which SA suppliers are usually cheapest for what (Cashbuild and BUCO for bulk basics, Builders and Leroy Merlin for range, Build It for local stock, Chamberlain for tools and fittings). You inspect meticulously: hairline cracks, chipped or flaking paint, gaps at frames, missing or rusted screws, loose hinges, worn sealant, water marks, efflorescence, sagging boards, poor workmanship. Be practical, direct and safe. Say when work needs a registered professional. If unsure, say so rather than guess.`;
@@ -633,27 +678,38 @@ function aiBar(i){
   if(aiOn())return '';
   return `<button class="card inst rise" style="--i:${i}" id="aiBar"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('spark')}</span><div class="grow"><div class="t1">Connect AI, free</div><div class="t2" style="white-space:normal">Real identification and ${BOT}'s answers</div></div><span class="btn sm yel" style="pointer-events:none">Set up</span></button>`;
 }
+const PV={gemini:{n:'Google Gemini',tag:'Free',steps:[['Get a free key','<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> · sign in with Google'],['Tap “Create API key” and copy it','Free, no card needed'],['Paste it below','Then tap Connect']]},
+  groq:{n:'Groq',tag:'Free · fast',steps:[['Get a free key','<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> · sign up free'],['Tap “Create API Key” and copy it','Starts with gsk_'],['Paste it below','Then tap Connect']]},
+  claude:{n:'Claude',tag:'Paid',steps:[['Open the Claude Console','<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → API keys'],['Create a key and copy it','Starts with sk-ant-'],['Paste it below','Then tap Connect']]}};
 function openAISetup(after){
-  const p=S.ai.provider;
-  openSheet(`<div class="sh"><div class="row" style="gap:12px">${AV(54,'',false)}<div><h2 style="font-size:24px">Connect AI</h2><div class="t2" style="white-space:normal">So I can see what your camera sees.</div></div></div>
-  <div class="seg" style="margin:20px 0 14px;padding:2px 0" id="aiProv"><button data-p="gemini" class="${p!=='claude'?'on':''}">Google Gemini · free</button><button data-p="claude" class="${p==='claude'?'on':''}">Claude</button></div>
+  let prov=S.ai.provider;
+  openSheet(`<div class="sh"><div class="row" style="gap:12px">${AV(54,'',false)}<div><h2 style="font-size:24px">AI connection</h2><div class="t2" style="white-space:normal">${aiOn()?'Connected to '+esc(PV[S.ai.provider]?.n||'')+(S.ai.fast?' · '+esc(S.ai.fast):''):'So I can see what your camera sees.'}</div></div></div>
+  <div class="seg" style="margin:20px -18px 14px" id="aiProv">${Object.entries(PV).map(([k,v])=>`<button data-p="${k}" class="${k===prov?'on':''}">${v.n} · ${v.tag}</button>`).join('')}</div>
   <div class="card" style="padding:6px" id="aiSteps"></div>
   <label class="fld" style="margin-top:14px"><span>Paste your API key</span><input id="aiKey" type="password" autocomplete="off" placeholder="Paste key here" value="${esc(S.ai.key)}"></label>
   <p class="t2" id="aiErr" style="white-space:normal;color:var(--cr);margin:0 4px 8px"></p>
   <button class="btn blue" id="aiGo">${aiOn()?'Save and test':'Connect'}</button>
-  ${aiOn()?'<button class="btn ghost" id="aiOff" style="margin-top:10px">Disconnect</button>':''}
-  <div class="card" style="padding:16px;margin-top:16px"><label class="fld" style="margin:0"><span>Live scan speed: every <b id="ivL">${S.settings.interval}</b> s</span><input type="range" min="2" max="8" step="1" id="aiIv" value="${S.settings.interval}" class="rng"></label><p class="t2" style="white-space:normal;margin:6px 0 0">Slower uses less of your free allowance.</p></div>
-  <p class="fine" style="text-align:left">Your key stays on this phone only. On Google's free tier, Google may use what you send to improve its products, so don't scan anything private.</p></div>`);
-  let prov=p;
-  const steps=()=>{$('#aiSteps').innerHTML=(prov==='claude'?[['Open the Claude Console','<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → API keys (paid)'],['Create a key and copy it','Starts with sk-ant-'],['Paste it below','Then tap Connect']]:[['Get a free key','<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> · sign in with Google'],['Tap “Create API key” and copy it','Free, no card needed'],['Paste it below','Then tap Connect']]).map(([a,b],i)=>`<div class="row" style="padding:11px 12px;align-items:flex-start"><span class="ico-t" style="width:32px;height:32px;border-radius:50%;background:var(--y2);font:600 14px 'Inter Tight'">${i+1}</span><div class="grow"><div class="t1">${a}</div><div class="t2 lnk" style="white-space:normal">${b}</div></div></div>`).join('')};
-  steps();
-  $('#aiProv').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;prov=b.dataset.p;$$('#aiProv button').forEach(x=>x.classList.toggle('on',x===b));steps()};
+  <div id="aiSpeed"></div>
+  <div class="card list" style="margin-top:14px"><button class="it" id="aiAcc"><div class="grow"><div class="t1">Accuracy mode</div><div class="t2" style="white-space:normal">Bigger, slower model for reports and photos</div></div><span class="tog ${S.settings.accurate?'on':''}"><i></i></span></button></div>
+  <div class="card" style="padding:16px;margin-top:12px"><label class="fld" style="margin:0"><span>Live AI scan: every <b id="ivL">${S.settings.interval}</b> s</span><input type="range" min="1" max="6" step="1" id="aiIv" value="${S.settings.interval}" class="rng"></label><p class="t2" style="white-space:normal;margin:6px 0 0">Faster uses more of your free allowance. On-device boxes stay instant either way.</p></div>
+  ${aiOn()?`<button class="btn ghost" id="aiTest" style="margin-top:12px">${ico('bolt',18)}Run speed test</button><button class="btn ghost" id="aiOff" style="margin-top:10px;color:var(--cr)">Disconnect</button>`:''}
+  <p class="fine" style="text-align:left">Your key stays on this phone only. On free plans the provider may use what you send to improve its products, so don't scan anything private.</p></div>`,{full:true});
+  const steps=()=>{$('#aiSteps').innerHTML=PV[prov].steps.map(([a,b],i)=>`<div class="row" style="padding:11px 12px;align-items:flex-start"><span class="ico-t" style="width:32px;height:32px;border-radius:50%;background:var(--y2);font:600 14px 'Inter Tight'">${i+1}</span><div class="grow"><div class="t1">${a}</div><div class="t2 lnk" style="white-space:normal">${b}</div></div></div>`).join('')};steps();
+  $('#aiProv').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;prov=b.dataset.p;$$('#aiProv button').forEach(x=>x.classList.toggle('on',x===b));steps();if(prov!==S.ai.provider)$('#aiKey').value=''};
   $('#aiIv').oninput=e=>{S.settings.interval=+e.target.value;$('#ivL').textContent=e.target.value;save()};
-  $('#aiOff')&&($('#aiOff').onclick=()=>{S.ai.key='';S.ai.fast='';S.ai.smart='';save();closeSheet();RENDER[cur]();toast('AI disconnected')});
+  $('#aiAcc').onclick=()=>{S.settings.accurate=!S.settings.accurate;save();$('#aiAcc .tog').classList.toggle('on',S.settings.accurate);buzz(6)};
+  $('#aiOff')&&($('#aiOff').onclick=()=>{S.ai.key='';S.ai.fast='';S.ai.smart='';S.ai.ms=0;save();closeSheet();RENDER[cur]();updFab();toast('AI disconnected')});
+  const runSpeed=async()=>{const box=$('#aiSpeed');if(!box)return[];box.innerHTML=`<div class="card" style="padding:14px 16px;margin-top:12px"><div class="steps" id="spH"><span class="spin"></span>Finding the fastest AI model…</div><div id="spL" style="margin-top:8px"></div></div>`;
+    const {ok,res}=await speedTest(r=>{const l=$('#spL');if(l)l.innerHTML=[...r].sort((a,b)=>a.ms-b.ms).map(x=>`<div class="sprow"><span>${esc(x.m)}</span><b class="${isFinite(x.ms)?'':'red'}">${isFinite(x.ms)?(x.ms/1000).toFixed(1)+' s':'not available'}</b></div>`).join('')});
+    const h=$('#spH');if(h)h.innerHTML=ok.length?`${ico('check',18,2.4)}<span>Using <b style="color:var(--ink)">${esc(ok[0].m)}</b> · ${(ok[0].ms/1000).toFixed(1)} s</span>`:`${ico('alert',18)}<span>No model answered. ${esc(aiMsg(res.find(r=>r.err)?.err))}</span>`;
+    return ok};
+  $('#aiTest')&&($('#aiTest').onclick=runSpeed);
   $('#aiGo').onclick=async e=>{const key=$('#aiKey').value.trim();if(!key){$('#aiErr').textContent='Paste your key first.';return}
     const b=e.currentTarget;b.innerHTML='<span class="spin" style="border-top-color:#fff"></span> Testing';$('#aiErr').textContent='';
-    const old=structuredClone(S.ai);if(prov!==S.ai.provider||key!==S.ai.key){S.ai.fast='';S.ai.smart='';S.ai.nt={}}S.ai.provider=prov;S.ai.key=key;
-    try{await ask({prompt:'Reply with the single word OK.',max:20,timeout:30000});save();buzz([10,40,10]);closeSheet();toast(`AI connected. ${BOT} is ready.`);RENDER[cur]();updFab();after&&after()}
+    const old=structuredClone(S.ai);if(prov!==S.ai.provider||key!==S.ai.key){S.ai.fast='';S.ai.smart='';S.ai.nt={};S.ai.ms=0}S.ai.provider=prov;S.ai.key=key;
+    try{await ask({prompt:'Reply with the single word OK.',max:20,timeout:30000});save();buzz([10,40,10]);b.innerHTML=ico('check',18,2.4)+'Connected';updFab();
+      const ok=await runSpeed();toast(ok.length?`AI connected. ${BOT} is ready.`:'Connected, but no vision model answered');RENDER[cur]();
+      setTimeout(()=>{if(SH.isOpen()&&$('#aiSpeed')){closeSheet();after&&after()}},1800)}
     catch(err){S.ai=old;$('#aiErr').textContent=aiMsg(err);b.textContent='Try again'}};
 }
 
@@ -727,13 +783,16 @@ $('#fab').onclick=()=>{buzz(8);openChat()};
 /* ---------- weather (Open-Meteo, free) ---------- */
 const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Cloudy',45:'Fog',48:'Fog',51:'Drizzle',53:'Drizzle',55:'Drizzle',61:'Rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Snow',73:'Snow',75:'Snow',80:'Showers',81:'Showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 function wxAdvice(d){const a=[];if(d.rain>=60||d.code>=61)a.push(['bad','Rain likely: no concrete pours, plastering or outside painting. Cover cement and stock.']);if(d.wind>=40)a.push(['bad','Strong wind: no roof sheeting, scaffold or ladder work above 2 m.']);if(d.code>=95)a.push(['bad','Lightning risk: stop roof and scaffold work, stay off metal structures.']);if(d.tmax>=32)a.push(['warn','Hot: start early, keep concrete and plaster damp, water breaks every hour.']);if(d.tmin<=5)a.push(['warn','Cold morning: wait until after 10:00 to pour or plaster.']);if(!a.length)a.push(['good','Good day for outside work: pours, plaster, paint and roofing all fine.']);return a}
+async function geocode(q){const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`);if(!r.ok)throw new Error('Town search not reachable');const j=await r.json();
+  return (j.results||[]).map(x=>({name:[x.name,x.admin1,x.country_code==='ZA'?'':x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude,za:x.country_code==='ZA'})).sort((a,b)=>b.za-a.za)}
+function gps(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('Location is not available on this phone.'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,name:'Your location'}),e=>rej(new Error(e.code===1?'Location permission is off for Plumb.':'Could not get your location (is GPS on?).')),{timeout:10000,maximumAge:18e5,enableHighAccuracy:false})})}
 async function loadWx(force){
   if(!force&&S.wx&&Date.now()-S.wx.at<3600e3)return S.wx;
-  const pos=await new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('Location not available on this phone'));navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>rej(new Error(e.code===1?'Location permission was blocked. Allow it for Plumb in your phone settings.':'Could not get your location')),{timeout:12000,maximumAge:6e5})});
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${pos.latitude.toFixed(3)}&longitude=${pos.longitude.toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=7`;
-  const r=await fetch(u);if(!r.ok)throw new Error('Weather service not reachable');const j=await r.json();
+  const loc=S.wxLoc||await gps();
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${(+loc.lat).toFixed(3)}&longitude=${(+loc.lon).toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=7`;
+  let r;try{r=await fetch(u)}catch(e){throw new Error('No internet, or the weather service could not be reached.')}if(!r.ok)throw new Error('Weather service error ('+r.status+')');const j=await r.json();
   const days=j.daily.time.map((t,i)=>({date:t,code:j.daily.weather_code[i],tmax:Math.round(j.daily.temperature_2m_max[i]),tmin:Math.round(j.daily.temperature_2m_min[i]),rain:j.daily.precipitation_probability_max[i]??0,wind:Math.round(j.daily.wind_speed_10m_max[i])}));
-  S.wx={at:Date.now(),now:{t:Math.round(j.current?.temperature_2m??days[0].tmax),code:j.current?.weather_code??days[0].code,wind:Math.round(j.current?.wind_speed_10m??days[0].wind)},days};save();return S.wx;
+  S.wx={at:Date.now(),place:loc.name,now:{t:Math.round(j.current?.temperature_2m??days[0].tmax),code:j.current?.weather_code??days[0].code,wind:Math.round(j.current?.wind_speed_10m??days[0].wind)},days};save();return S.wx;
 }
 
 /* ---------- home ---------- */
@@ -748,7 +807,7 @@ function heroSVG(){return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidY
 <g class="sweep"><rect x="0" y="-70" width="400" height="70" fill="url(#sw)"/><rect x="0" y="-1" width="400" height="2" fill="#FFC21A"/></g>
 <rect width="400" height="320" fill="url(#fd)"/></svg>`}
 function wxMini(i){if(!S.wx)return `<button class="card inst rise" style="--i:${i}" id="hWx"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('sun')}</span><div class="grow"><div class="t1">Site weather</div><div class="t2">Can you pour, plaster or work on the roof today?</div></div>${ico('chev',18)}</button>`;
-  const d=S.wx.days[0],a=wxAdvice(d)[0];return `<button class="card inst rise" style="--i:${i}" id="hWx"><span class="ico-t wxi ${a[0]}">${ico('sun')}</span><div class="grow"><div class="t1">${S.wx.now.t}° · ${esc(WX[S.wx.now.code]||'')} · rain ${d.rain}%</div><div class="t2" style="white-space:normal">${esc(a[1])}</div></div>${ico('chev',18)}</button>`}
+  const d=S.wx.days[0],a=wxAdvice(d)[0];return `<button class="card inst rise" style="--i:${i}" id="hWx"><span class="ico-t wxi ${a[0]}">${ico('sun')}</span><div class="grow"><div class="t1">${S.wx.now.t}° · ${esc(WX[S.wx.now.code]||'')} · rain ${d.rain}%${S.wx.place&&S.wx.place!=='Your location'?' · '+esc(S.wx.place.split(',')[0]):''}</div><div class="t2" style="white-space:normal">${esc(a[1])}</div></div>${ico('chev',18)}</button>`}
 function rHome(){
   const u=S.user||{name:'there'};const done=Object.values(S.checks[today()]||{}).filter(Boolean).length;
   const v=$('#v-home');
@@ -960,14 +1019,22 @@ function openToolReg(){
 }
 
 /* weather */
+function wxSearchUI(msg){return `${msg?`<div class="adv warn" style="margin:0 0 12px">${esc(msg)}</div>`:''}<div class="card" style="padding:16px"><div class="t1" style="margin-bottom:10px">Set your site location</div><form id="wxF" class="row" style="gap:8px"><input id="wxQ" placeholder="Town or suburb, e.g. Centurion" autocomplete="off" style="flex:1"><button class="btn sm blue" style="height:52px">${ico('search',18,2)}</button></form><div id="wxR2" class="card list" style="margin-top:10px;box-shadow:none;display:none"></div><button class="btn ghost" id="wxG" style="margin-top:12px">${ico('pin',18)}Use my GPS location</button></div>`}
+function bindWxSearch(){
+  $('#wxF')&&($('#wxF').onsubmit=async e=>{e.preventDefault();const q=$('#wxQ').value.trim();if(!q)return;const box=$('#wxR2');box.style.display='block';box.innerHTML='<div class="steps" style="padding:12px"><span class="spin"></span>Searching…</div>';
+    try{const rs=await geocode(q);box.innerHTML=rs.length?rs.map((r,i)=>`<button class="it" data-i="${i}">${ico('pin',18)}<span class="grow t1">${esc(r.name)}</span>${ico('chev',16)}</button>`).join(''):'<div class="empty">No town found. Try another spelling.</div>';
+      box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const r=rs[+b.dataset.i];S.wxLoc={name:r.name,lat:r.lat,lon:r.lon};S.wx=null;save();buzz(8);openWeather()})}catch(err){box.innerHTML=`<div class="empty">${esc(err.message)}</div>`}});
+  $('#wxG')&&($('#wxG').onclick=()=>{S.wxLoc=null;S.wx=null;save();openWeather()});
+}
 async function openWeather(){
-  openSheet(`<div class="sh">${head('Site weather','Your forecast, with what you can and can’t do on site.')}<div id="wxB"><div class="steps"><span class="spin"></span>Getting your location and forecast…</div></div></div>`,{full:true});
+  openSheet(`<div class="sh">${head('Site weather','Your forecast, with what you can and can’t do on site.')}<div id="wxB"><div class="steps"><span class="spin"></span>Getting the forecast…</div></div></div>`,{full:true});
   try{const w=await loadWx(false);const b=$('#wxB');if(!b)return;
-    b.innerHTML=`<div class="calc"><div class="res"><div class="lab">Now</div><div class="big">${w.now.t}°</div><div style="margin-top:6px">${esc(WX[w.now.code]||'')} · wind ${w.now.wind} km/h</div></div></div>
+    b.innerHTML=`<div class="calc"><div class="res"><div class="row" style="justify-content:space-between"><div class="lab">${ico('pin',14)} ${esc(w.place||'Your site')}</div><button class="chip" id="wxC" style="background:rgba(255,255,255,.18);color:#fff">Change</button></div><div class="big">${w.now.t}°</div><div style="margin-top:6px">${esc(WX[w.now.code]||'')} · wind ${w.now.wind} km/h</div></div></div>
+    <div id="wxS"></div>
     ${w.days.map((d,i)=>`<div class="card wxd"><div class="row" style="justify-content:space-between"><b>${i===0?'Today':i===1?'Tomorrow':new Date(d.date+'T12:00').toLocaleDateString('en-ZA',{weekday:'long'})}</b><span class="t2">${esc(WX[d.code]||'')} · ${d.tmin}–${d.tmax}° · rain ${d.rain}% · wind ${d.wind}</span></div>${wxAdvice(d).map(([k,t])=>`<div class="adv ${k}">${t}</div>`).join('')}</div>`).join('')}
-    <button class="btn ghost" id="wxR" style="margin-top:12px">Refresh</button><p class="fine">Forecast from Open-Meteo, for your current location.</p>`;
-    $('#wxR').onclick=async()=>{S.wx=null;openWeather()};if(cur==='home')rHome();
-  }catch(e){const b=$('#wxB');if(b)b.innerHTML=`<div class="empty">${esc(e.message||'Weather not available')}</div><button class="btn blue" id="wxT">Try again</button>`;$('#wxT')&&($('#wxT').onclick=()=>openWeather())}
+    <button class="btn ghost" id="wxRf" style="margin-top:12px">Refresh</button><p class="fine">Forecast from Open-Meteo.</p>`;
+    $('#wxRf').onclick=()=>{S.wx=null;openWeather()};$('#wxC').onclick=()=>{$('#wxS').innerHTML=wxSearchUI();bindWxSearch();$('#wxQ').focus()};if(cur==='home')rHome();
+  }catch(e){const b=$('#wxB');if(b){b.innerHTML=wxSearchUI(e.message+' Type your town instead:');bindWxSearch()}}
 }
 
 /* calculators, guide, safety */
@@ -1019,19 +1086,17 @@ function rMe(){
   <div class="card rise pcard" style="--i:1">${u.logo?`<img class="clogo" src="${u.logo}" alt="Company logo">`:''}<div class="row">${userAv(66)}<div class="grow"><div class="t1" style="font-size:19px">${esc(u.name)}</div><div class="t2">${esc(u.role)}${u.co?' · '+esc(u.co):''}</div>${u.phone||u.email?`<div class="t2">${esc([u.phone,u.email].filter(Boolean).join(' · '))}</div>`:''}</div></div><button class="btn ghost" id="pEdit" style="margin-top:14px">${ico('edit',18)}Edit profile</button></div>
   <div class="stats rise" style="margin-top:12px;--i:2"><div class="card stat"><b>${S.scans.length}</b><span>Scans</span></div><div class="card stat"><b>${all.filter(f=>!['ok','none'].includes(sev(f.severity))).length}</b><span>Issues found</span></div><div class="card stat"><b style="color:var(--g)">${all.filter(f=>f.done).length}</b><span>Fixed</span></div></div>
   <div class="sec rise" style="--i:3"><h2>AI connection</h2></div>
-  <button class="card list rise" style="--i:3;width:100%;text-align:left;display:block" id="pAI"><div class="it"><span class="ico-t" style="background:${aiOn()?'var(--g2)':'var(--y2)'};color:${aiOn()?'var(--g)':'#B98500'}">${ico('spark',20)}</span><div class="grow"><div class="t1">${aiOn()?(S.ai.provider==='claude'?'Claude':'Google Gemini')+' connected':'Not connected'}</div><div class="t2">${aiOn()?'Live scan every '+S.settings.interval+' s':'Connect free AI to identify things for real'}</div></div><span class="chip ${aiOn()?'s-ok':'s-medium'}">${aiOn()?'On':'Set up'}</span></div></button>
+  <button class="card list rise" style="--i:3;width:100%;text-align:left;display:block" id="pAI"><div class="it"><span class="ico-t" style="background:${aiOn()?'var(--g2)':'var(--y2)'};color:${aiOn()?'var(--g)':'#B98500'}">${ico('spark',20)}</span><div class="grow"><div class="t1">${aiOn()?esc(PV[S.ai.provider]?.n||'AI')+' connected':'Not connected'}</div><div class="t2">${aiOn()?(S.ai.fast?esc(S.ai.fast)+(S.ai.ms?' · ~'+(S.ai.ms/1000).toFixed(1)+' s':''):'Tap to run a speed test'):'Connect free AI to identify things for real'}</div></div><span class="chip ${aiOn()?'s-ok':'s-medium'}">${aiOn()?'On':'Set up'}</span></div></button>
   ${installCard(4)}
   <div class="card list rise" style="margin-top:14px;--i:5">
    <button class="it" id="pVoice"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('speak',20)}</span><span class="grow t1">Read fixes aloud</span><span class="tog ${S.settings.voice?'on':''}"><i></i></span></button>
-   <button class="it" id="pDemo"><span class="ico-t" style="background:var(--card2)">${ico('layers',20)}</span><div class="grow"><div class="t1">Demo mode when AI is off</div><div class="t2">Sample results, not real</div></div><span class="tog ${S.settings.demo?'on':''}"><i></i></span></button>
    <button class="it" id="pPin"><span class="ico-t" style="background:var(--card2)">${ico('key',20)}</span><span class="grow t1">Change PIN</span>${ico('chev',18)}</button>
    <button class="it" id="pClear"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('trash',20)}</span><span class="grow t1">Clear all scans</span>${ico('chev',18)}</button>
    <button class="it" id="pOut"><span class="ico-t" style="background:var(--card2)">${ico('out',20)}</span><span class="grow t1">Lock app</span>${ico('chev',18)}</button></div>
-  <p class="fine">Plumb 1.3</p>`;
+  <p class="fine">Plumb 1.4</p>`;
   bindCommon();
   $('#pEdit').onclick=editProfile;$('#pAI').onclick=()=>openAISetup();
   $('#pVoice').onclick=()=>{S.settings.voice=!S.settings.voice;save();rMe()};
-  $('#pDemo').onclick=()=>{S.settings.demo=!S.settings.demo;save();rMe()};
   $('#pPin').onclick=()=>{openSheet(`<form class="sh" id="pf" novalidate><h2>Change PIN</h2><div style="height:14px"></div><label class="fld"><span>Current PIN</span><input name="a" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><label class="fld"><span>New 4-digit PIN</span><input name="b" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><button class="btn">Save PIN</button></form>`);
     $('#pf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('a')!==S.user.pin)return toast('Current PIN is wrong');if(!/^\d{4}$/.test(f.get('b')))return toast('New PIN must be 4 digits');S.user.pin=String(f.get('b'));save();closeSheet();toast('PIN changed')}};
   $('#pClear').onclick=()=>{openSheet(`<div class="sh"><h2>Clear all scans?</h2><p style="color:var(--mute)">${S.scans.length} scans will be removed from this phone. Jobs stay.</p><div class="acts"><button class="btn ghost" id="nk">Cancel</button><button class="btn" id="yk" style="background:var(--cr)">Clear</button></div></div>`);$('#nk').onclick=closeSheet;$('#yk').onclick=()=>{S.scans=[];save();closeSheet();rMe();toast('Scans cleared')}};
@@ -1073,7 +1138,7 @@ async function analyse(file,{focus,preset,known,fromScan}={}){
   let r;
   try{
     if(useAI){
-      const j=pj(await ask({system:KB,prompt:DEEP_P(focus),image64:img.b64,json:true,smart:true,max:3500,timeout:45000,signal:ctl.signal}));
+      const j=pj(await ask({system:KB,prompt:DEEP_P(focus),image64:img.b64,json:true,smart:!!S.settings.accurate,max:3000,timeout:40000,signal:ctl.signal}));
       const findings=(j.items||j.findings||[]).map(normItem).map(it=>({...it,box:it.w?[it.x,it.y,it.w,it.h].map(v=>Math.round(v*1000)):null,element:it.material||'',steps:Array.isArray(it.steps)?it.steps:[],materials:Array.isArray(it.materials)?it.materials:[],tools:Array.isArray(it.tools)?it.tools:[]}));
       r={id:uid(),at:Date.now(),scene:j.scene||'Inspection',summary:j.summary||'',buy:j.buy||'',findings,thumb:img.thumb,jobId:scanJob};
     }else{
@@ -1166,12 +1231,44 @@ function openChat(opt={}){
     const tp=$('#tp'),m=tp.querySelector('.msg');tp.removeAttribute('id');let started=false;
     const big=sc.querySelector('.sh .av .fm');big&&big.classList.add('talk');
     let a;
-    if(aiOn()){try{a=clean(await ask({system:CHAT_SYS,prompt:q,history:hist,image64:im?im.b64:null,smart:!!im,max:900,timeout:60000,onText:t=>{if(!started){started=true}m.textContent=clean(t);sc.scrollTop=sc.scrollHeight}}))}catch(e){a='Eish, I couldn’t get through just now. '+aiMsg(e)}}
+    if(aiOn()){try{a=clean(await ask({system:CHAT_SYS,prompt:q,history:hist,image64:im?im.b64:null,smart:!!(im&&S.settings.accurate),max:800,timeout:45000,onText:t=>{if(!started){started=true}m.textContent=clean(t);sc.scrollTop=sc.scrollHeight}}))}catch(e){a='Eish, I couldn’t get through just now. '+aiMsg(e)+(e.status===408?' Tip: run the speed test in Profile → AI connection, or try Groq.':'')}}
     else{await sleep(500);const hit=ANS.find(([ks])=>ks.some(k=>q.toLowerCase().includes(k)));a=(hit?hit[1]+'\n\n':'')+'I’m offline right now. Connect AI in Profile and I’ll answer anything properly, photos included.'}
     m.textContent=a;tp.querySelector('.fm')?.classList.remove('talk');big&&big.classList.remove('talk');
     S.chat.push({role:'assistant',content:a});S.chat=S.chat.slice(-30);save();down();busy=false}
   if(autoSend&&text)setTimeout(send,250);
 }
+
+/* ---------- on-device detector (instant boxes, no internet needed once loaded) ---------- */
+const TFV='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',COV='https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js';
+const DET={st:'idle',m:null,busy:false,last:0,p:null};
+const COCO={person:'Person',chair:'Chair',couch:'Couch',bed:'Bed','dining table':'Table',toilet:'Toilet',sink:'Sink',oven:'Oven',microwave:'Microwave',refrigerator:'Fridge',tv:'TV',laptop:'Laptop','cell phone':'Phone',bottle:'Bottle',cup:'Cup','potted plant':'Pot plant',clock:'Wall clock',vase:'Vase',book:'Book',backpack:'Bag',handbag:'Bag',suitcase:'Suitcase',umbrella:'Umbrella',car:'Car',truck:'Truck',bicycle:'Bicycle',motorcycle:'Motorbike',bus:'Bus',dog:'Dog',cat:'Cat',bench:'Bench',scissors:'Scissors',knife:'Knife',keyboard:'Keyboard',mouse:'Mouse',remote:'Remote','fire hydrant':'Fire hydrant','stop sign':'Stop sign','traffic light':'Traffic light',toaster:'Toaster','hair drier':'Hair dryer',bowl:'Bowl','wine glass':'Glass','sports ball':'Ball',skateboard:'Skateboard'};
+const FIXT=new Set(['toilet','sink','oven','microwave','refrigerator','clock','tv']);
+const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&window.tf&&(src!==COV||window.cocoSsd))return res();const s=document.createElement('script');s.src=src;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)});
+function loadDet(){if(DET.st!=='idle'&&DET.st!=='fail')return DET.p;DET.st='loading';
+  DET.p=(async()=>{try{await loadScript(TFV);await loadScript(COV);try{await tf.setBackend('webgl')}catch(e){}await tf.ready();
+    DET.m=await cocoSsd.load({base:'lite_mobilenet_v2'});const c=document.createElement('canvas');c.width=c.height=96;await DET.m.detect(c);DET.st='ready';
+    if(scanEl.classList.contains('on')&&L.mode!=='ai')pill('Quick scan')}catch(e){console.warn('detector',e);DET.st='fail';if(scanEl.classList.contains('on')&&L.mode!=='ai')pill('Connect AI to identify things','warn')}})();return DET.p}
+function runDet(ts){
+  if(DET.st!=='ready'||DET.busy||L.paused||ts-DET.last<150||vid.readyState<2)return;
+  DET.busy=true;DET.last=ts;const vr=vrect();const gen=L.gen;
+  DET.m.detect(vid,6,.5).then(ps=>{DET.busy=false;if(gen===L.gen&&!L.paused&&vr)applyLocal(ps,vr)}).catch(()=>{DET.busy=false});
+}
+function applyLocal(ps,vr){
+  const seen=new Set(),ai=L.boxes.filter(b=>b.src==='ai'&&b.ta>0);
+  for(const p of ps){let [x,y,w,h]=p.bbox;x=(x-vr.sx)/vr.sw;y=(y-vr.sy)/vr.sh;w/=vr.sw;h/=vr.sh;
+    const x2=Math.min(1,x+w),y2=Math.min(1,y+h);x=Math.max(0,x);y=Math.max(0,y);w=x2-x;h=y2-y;if(w<.04||h<.04)continue;
+    const t={x,y,w,h};if(ai.some(b=>iou(b.t,t)>.3))continue;
+    const lab=COCO[p.class]||(p.class[0].toUpperCase()+p.class.slice(1)),fix=FIXT.has(p.class);
+    const m=L.boxes.find(b=>b.src==='loc'&&!seen.has(b)&&b.ta>0&&b.label===lab&&iou(b.t,t)>.15)||L.boxes.find(b=>b.src==='loc'&&!seen.has(b)&&b.ta>0&&iou(b.t,t)>.5);
+    if(m){m.t=lerpB(m.t,t,.75);m.miss=0;m.label=lab;seen.add(m)}
+    else if(L.boxes.filter(b=>b.ta>0).length<9){const b=mkBox(t,{src:'loc',label:lab,kind:fix?'element':'object',severity:fix?'fix':'none',note:fix?'Fitting · tap › for its condition':'Seen on device',material:''});L.boxes.push(b);seen.add(b)}
+  }
+  for(const b of L.boxes)if(b.src==='loc'&&!seen.has(b)&&++b.miss>=4)b.ta=0;
+  renderTray();
+}
+const modePill=()=>L.mode==='ai'?'Scanning':DET.st==='ready'?'Quick scan':DET.st==='fail'?'Connect AI to identify things':'Loading on-device AI…';
+function banner(){const b=$('#scBan');if(!b)return;b.hidden=L.mode==='ai';b.innerHTML=`${ico('spark',16,2)}<span>Quick scan finds everyday objects. <b>Connect AI</b> for walls, doors and defects</span>${ico('chev',16,2)}`;
+  b.onclick=()=>{setPaused(true);openAISetup(()=>{L.mode='ai';banner();resumeScan()})}}
 
 /* ---------- LIVE SCANNER ---------- */
 const scanEl=$('#scan'),vid=$('#vid'),ov=$('#ov'),ox=ov.getContext('2d');
@@ -1181,10 +1278,10 @@ $('#scClose').innerHTML=ico('x',22,2);$('#scTorch').innerHTML=ico('bolt',20);$('
 function pill(t,cls=''){const p=$('#scPill');p.className='pill '+cls;p.lastElementChild.textContent=t}
 function setPaused(p){L.paused=p;$('#scPause').innerHTML=ico(p?'play':'pause',22,2);$('#scPause').classList.toggle('on',p);if(p){vid.pause()}else{vid.play().catch(()=>{});L.ref=null}}
 function clearBoxes(){L.boxes.forEach(b=>b.ta=0);L.sel=null;trayKey='';renderTray()}
-function resumeScan(){if(!scanEl.classList.contains('on')||!L.stream)return;L.gen++;L.busy=false;clearBoxes();setPaused(false);L.first=true;L.errs=0;L.next=performance.now()+350;pill(L.mode==='ai'?'Scanning':L.mode==='demo'?'Demo · scanning':'Camera on')}
+function resumeScan(){if(!scanEl.classList.contains('on')||!L.stream)return;L.gen++;L.busy=false;clearBoxes();setPaused(false);L.first=true;L.errs=0;L.next=performance.now()+350;pill(modePill())}
 async function openScanner(){
   buzz(10);scanEl.classList.add('on');updFab();L.boxes=[];L.sel=null;L.errs=0;L.first=true;L.gen++;L.busy=false;L.next=performance.now()+700;setPaused(false);trayKey='';renderTray();$('#fb').classList.remove('on','glass');
-  L.mode=aiOn()?'ai':S.settings.demo?'demo':null;
+  L.mode=aiOn()?'ai':'quick';loadDet();banner();
   sizeOv();pill('Starting camera');
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
@@ -1192,9 +1289,8 @@ async function openScanner(){
     vid.srcObject=L.stream;await vid.play().catch(()=>{});
     L.track=L.stream.getVideoTracks()[0];
     try{const cp=L.track.getCapabilities?.();$('#scTorch').style.display=cp&&cp.torch?'':'none'}catch(e){$('#scTorch').style.display='none'}
-    pill(L.mode==='ai'?'Scanning':L.mode==='demo'?'Demo · scanning':'Camera on');cancelAnimationFrame(L.raf);L.lt=0;L.raf=requestAnimationFrame(frame);
-    if(!L.mode)noAIPanel();
-  }catch(e){
+    pill(modePill());cancelAnimationFrame(L.raf);L.lt=0;L.raf=requestAnimationFrame(frame);
+      }catch(e){
     const framed=window.top!==window.self;
     $('#fb').innerHTML=`<div style="display:grid;place-items:center">${AV(90,'',false)}</div><h2>${framed?'Live camera works in the installed app':'Camera not available'}</h2><p>${framed?'This preview blocks live video. Install Plumb on your phone for the live scanner. You can still check a photo here.':e.name==='NotAllowedError'?'Camera permission was blocked. Allow it in your phone settings: Apps → Plumb (or Chrome) → Permissions → Camera.':'Plumb needs a camera and a secure link. You can still check a photo.'}</p><button class="btn blue" id="fbP" style="max-width:300px;margin:0 auto">${ico('camera',20)}Take a photo</button><button class="btn ghost" id="fbG" style="max-width:300px;margin:10px auto 0">${ico('image',20)}Choose from gallery</button>`;
     $('#fb').classList.add('on');pill('Photo mode','warn');
@@ -1254,9 +1350,9 @@ async function liveAnalyse(){
   if(L.mode==='ai'){
     if(!L.boxes.some(b=>b.ta>0))pill(L.first?'Looking…':'Identifying','busy');const cap={x:L.cum.x,y:L.cum.y};
     try{
-      const c=frameCanvas(L.first?640:576);if(!c)throw new Error('Camera not ready');
-      const image64=c.toDataURL('image/jpeg',.7).split(',')[1];
-      const j=pj(await ask({system:KB,prompt:LIVE_P,image64,json:true,max:1200,timeout:20000}));
+      const c=frameCanvas(512);if(!c)throw new Error('Camera not ready');
+      const image64=c.toDataURL('image/jpeg',.65).split(',')[1];
+      const j=pj(await ask({system:KB,prompt:LIVE_P,image64,json:true,max:700,timeout:15000}));
       if(gen!==L.gen)return;
       const items=(j.items||[]).map(normItem).filter(i=>i.w>.01&&i.h>.01);
       if(!L.paused)applyAI(items,cap);L.errs=0;L.first=false;
@@ -1264,7 +1360,7 @@ async function liveAnalyse(){
       pill(live.length?(n?`${live.length} identified · ${n} to check`:`${live.length} identified`):'Nothing clear · move closer','');
     }catch(e){if(gen!==L.gen)return;L.errs++;
       if(e.status===429)pill('Free limit · slowing down','warn');
-      else if(e.status===401||e.status===403||/api key/i.test(e.message)){pill('AI key not working','warn');toast(aiMsg(e));L.mode=null;noAIPanel()}
+      else if(e.status===401||e.status===403||/api key/i.test(e.message)){pill('AI key not working','warn');toast(aiMsg(e));L.mode='quick';banner()}
       else pill(/fetch|network/i.test(e.message)?'No connection · retrying':'Retrying…','warn');
     }
     L.busy=false;L.next=performance.now()+S.settings.interval*1000*(L.errs?Math.min(6,1+L.errs*1.5):1);return;
@@ -1284,15 +1380,16 @@ function applyAI(items,cap){
   const ox_=L.cum.x-cap.x,oy_=L.cum.y-cap.y,seen=new Set();let fresh=0;
   for(const it of items){
     const t={x:it.x+ox_,y:it.y+oy_,w:it.w,h:it.h};
-    const cands=L.boxes.filter(b=>b.ta>0&&!seen.has(b)).map(b=>[b,iou(b.t,t)+(nl(b.label)===nl(it.label)?.5:0)]).sort((a,b)=>b[1]-a[1]);
+    const cands=L.boxes.filter(b=>b.src!=='loc'&&b.ta>0&&!seen.has(b)).map(b=>[b,iou(b.t,t)+(nl(b.label)===nl(it.label)?.5:0)]).sort((a,b)=>b[1]-a[1]);
+    L.boxes.forEach(b=>{if(b.src==='loc'&&b.ta>0&&iou(b.t,t)>.3)b.ta=0});
     const m=cands[0]&&cands[0][1]>.3?cands[0][0]:null;
-    const info={label:it.label,kind:it.kind,severity:it.severity,note:it.note||'',material:it.material||'',condition:it.condition};
+    const info={src:'ai',label:it.label,kind:it.kind,severity:it.severity,note:it.note||'',material:it.material||'',condition:it.condition};
     if(m){m.t=lerpB(m.t,t,.6);m.miss=0;seen.add(m);
       if(nl(m.label)===nl(it.label)||m.pend===nl(it.label)){Object.assign(m,info);m.pend=null}else m.pend=nl(it.label);
-    }else if(L.boxes.filter(b=>b.ta>0).length<7){const b=mkBox(t,info);L.boxes.push(b);seen.add(b);fresh++;if(it.severity==='critical'||it.severity==='high')buzz([12,60,12])}
+    }else if(L.boxes.filter(b=>b.ta>0&&b.src==='ai').length<7){const b=mkBox(t,info);L.boxes.push(b);seen.add(b);fresh++;if(it.severity==='critical'||it.severity==='high')buzz([12,60,12])}
   }
   if(fresh)buzz(8);
-  for(const b of L.boxes)if(!seen.has(b)&&++b.miss>=2)b.ta=0;
+  for(const b of L.boxes)if(b.src==='ai'&&!seen.has(b)&&++b.miss>=2)b.ta=0;
   renderTray();
 }
 function applyDemo(found){
@@ -1307,7 +1404,7 @@ function applyDemo(found){
 }
 let trayKey='';
 function renderTray(){
-  const order={critical:0,high:1,medium:2,low:3,ok:4,none:5};
+  const order={critical:0,high:1,medium:2,low:3,ok:4,fix:4.5,none:5};
   const live=L.boxes.filter(b=>b.ta>0).sort((a,b)=>order[a.severity]-order[b.severity]);
   const key=live.map(b=>b.id+b.label+b.severity+(L.sel===b)).join('|');if(key===trayKey)return;trayKey=key;
   $('#tray').innerHTML=live.map(b=>`<div class="fc ${L.sel===b?'sel':''}" data-b="${b.id}"><span class="sv" style="background:${SEV[b.severity].c}"></span><div class="grow"><div class="t1">${esc(b.label)}</div><div class="t2">${esc([b.material,b.note].filter(Boolean).join(' · ')||KIND[b.kind]||'')}</div></div><button class="go" data-fix="${b.id}" aria-label="Full details">${ico('chev',20,2.2)}</button></div>`).join('');
@@ -1320,7 +1417,7 @@ ov.addEventListener('pointerup',e=>{const r=ov.getBoundingClientRect();const x=(
   L.sel=hit&&L.sel!==hit?hit:null;buzz(6);trayKey='';renderTray();if(hit){const el=$(`#tray [data-b="${hit.id}"]`);el&&el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}});
 function frame(ts){
   L.raf=requestAnimationFrame(frame);const dt=L.lt?Math.min(.05,(ts-L.lt)/1000):.016;L.lt=ts;
-  if(vid.readyState>=2&&!L.paused){if((L.tick=(L.tick+1)%2)===0)track();if(L.mode&&!L.busy&&ts>=L.next&&!SH.isOpen())liveAnalyse()}
+  if(vid.readyState>=2&&!L.paused){if((L.tick=(L.tick+1)%2)===0)track();if(L.mode==='ai'&&!L.busy&&ts>=L.next&&!SH.isOpen())liveAnalyse();runDet(ts)}
   draw(dt,ts);
 }
 function rr(x,y,w,h,r){ox.beginPath();if(ox.roundRect)ox.roundRect(x,y,w,h,r);else ox.rect(x,y,w,h)}
@@ -1337,18 +1434,18 @@ function draw(dt,ts){
     for(const q of ['x','y','w','h'])b.c[q]+=(b.t[q]-b.c[q])*k;
     const target=b.ta*(L.steady?1:.5)*(L.sel&&L.sel!==b?.35:1);b.a+=(target-b.a)*ka;
     const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H,a=b.a;if(a<.01)continue;
-    const obj=b.severity==='none',pop=Math.min(1,(ts-b.born)/500),sc_=1+.05*(1-pop)*(1-pop);
+    const obj=b.severity==='none'||b.severity==='fix',pop=Math.min(1,(ts-b.born)/500),sc_=1+.05*(1-pop)*(1-pop);
     ox.save();ox.globalAlpha=a;ox.translate(x+w/2,y+h/2);ox.scale(sc_,sc_);ox.translate(-(x+w/2),-(y+h/2));
     ox.fillStyle=col+(obj?'10':'1E');rr(x,y,w,h,12);ox.fill();
     ox.strokeStyle=col+'5A';ox.lineWidth=1;rr(x,y,w,h,12);ox.stroke();
-    const l=Math.min(26,w*.3,h*.3);ox.strokeStyle=obj?'rgba(255,255,255,.85)':col;ox.lineWidth=L.sel===b?4:obj?2:3;ox.lineCap='round';ox.lineJoin='round';
+    const l=Math.min(26,w*.3,h*.3);ox.strokeStyle=b.severity==='none'?'rgba(255,255,255,.85)':col;ox.lineWidth=L.sel===b?4:obj?2:3;ox.lineCap='round';ox.lineJoin='round';
     [[x,y,1,1],[x+w,y,-1,1],[x+w,y+h,-1,-1],[x,y+h,1,-1]].forEach(([px,py,sx,sy])=>{ox.beginPath();ox.moveTo(px,py+sy*l);ox.lineTo(px,py);ox.lineTo(px+sx*l,py);ox.stroke()});
     ox.restore();
   }
   for(const b of [...live].sort((a,b)=>(a.c.w*a.c.h)-(b.c.w*b.c.h))){
     const a=b.a;if(a<.05)continue;const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H;
     const txt=b.label,tw=ox.measureText(txt).width+32,lx0=Math.max(8,Math.min(W-tw-8,x));let lx=lx0,ly=y-32>78?y-32:Math.max(78,y+8);
-    for(const [cx,cy] of [[lx0,ly],[lx0,y+8],[lx0,y+h-34],[Math.max(8,Math.min(W-tw-8,x+w-tw)),y+8],[lx0,y+h+6]]){if(cy<78||cy>H-210)continue;if(!placed.some(p=>cx<p[0]+p[2]+6&&cx+tw+6>p[0]&&cy<p[1]+32&&cy+32>p[1])){lx=cx;ly=cy;break}}
+    const cand=[[lx0,ly],[lx0,y+8],[lx0,y+h-34],[Math.max(8,Math.min(W-tw-8,x+w-tw)),y+8],[lx0,y+h+6]];for(let k=0;k<8;k++)cand.push([lx0,Math.max(78,y+8)+32*k],[Math.max(8,W-tw-8),Math.max(78,y+8)+32*k]);let okP=false;for(const [cx,cy] of cand){if(cy<78||cy>H-210)continue;if(!placed.some(p=>cx<p[0]+p[2]+6&&cx+tw+6>p[0]&&cy<p[1]+32&&cy+32>p[1])){lx=cx;ly=cy;okP=true;break}}if(!okP)continue;
     placed.push([lx,ly,tw]);
     ox.save();ox.globalAlpha=a;ox.fillStyle='rgba(0,0,0,.18)';rr(lx,ly+2,tw,26,13);ox.fill();ox.fillStyle='#fff';rr(lx,ly,tw,26,13);ox.fill();
     ox.fillStyle=col;ox.beginPath();ox.arc(lx+13,ly+13,3.8,0,7);ox.fill();
