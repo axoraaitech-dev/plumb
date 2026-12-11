@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plumb</title>
+<meta name="claude:search" content="Plumb is a mobile site-inspection app for a construction crew, shown as a demo. Point the phone camera at a wall, roof, door or fitting and it highlights possible defects live, then explains how to fix them with materials and rand estimates. It also has jobs, material calculators, a safety checklist, a field guide and an ask-the-foreman chat. Clean white, safety yellow, blueprint blue and green, with a hard-hat logo.">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plumb">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, exact, premium; a site tool that feels like a Tesla screen or a wallet app, not a toy.
+   IDEA: the blueprint and the hard hat: drawn lines on white, safety yellow where attention is needed.
+   PICTURE: live camera with highlight brackets; on home, a blueprint house being scanned.
+   COLOUR and TYPE: white and soft grey ground, blueprint blue, hard-hat yellow, go-green; Inter Tight + Inter.
+   LAYOUT: one thumb-reach column, floating white cards, bottom tab bar with a raised yellow scan button. */
+:root{color-scheme:light;--bg:#F6F7F9;--card:#FFFFFF;--card2:#F0F2F5;--line:#E9EBEF;--ink:#0B0C0E;--mute:#858A94;--y:#FFC21A;--y2:#FFF5D6;--b:#2F5BFF;--b2:#EBF0FF;--g:#12B76A;--g2:#E2F6EC;--cr:#E5484D;--hi:#F76B15;--md:#E8A800;--sh:0 1px 2px rgba(16,24,40,.04),0 12px 32px rgba(16,24,40,.06);--ease:cubic-bezier(.2,.8,.2,1);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tab:68px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.disp{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.025em;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,select,textarea{font-size:16px;width:100%;background:var(--card2);border:1.5px solid transparent;border-radius:16px;padding:14px 15px;outline:none;transition:border-color .2s,background .2s;user-select:text;-webkit-user-select:text}
+input:focus,select:focus,textarea:focus{border-color:var(--b);background:#fff}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.i{display:block;flex:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.rise{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*50ms)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#splash{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;transition:opacity .5s var(--ease),visibility 0s .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .hat{width:96px;height:96px;animation:drop .9s cubic-bezier(.3,1.5,.5,1) both}
+#splash .wm{font:600 26px "Inter Tight",sans-serif;letter-spacing:-.03em;text-align:center;margin-top:14px;opacity:0;animation:rise .6s .55s var(--ease) forwards}
+#splash .ln{width:120px;height:3px;border-radius:3px;background:var(--card2);margin:18px auto 0;overflow:hidden;opacity:0;animation:rise .4s .7s forwards}
+#splash .ln i{display:block;height:100%;width:40%;background:var(--y);border-radius:3px;animation:load 1s .7s var(--ease) infinite}
+@keyframes drop{0%{transform:translateY(-60px) scale(.8);opacity:0}60%{opacity:1}100%{transform:none}}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+</style>
+<div id="splash"><div><svg class="hat" viewBox="0 0 64 64"><use href="#hat"/></svg><div class="wm">Plumb</div><div class="ln"><i></i></div></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="hy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset="1" stop-color="#FFB800"/></linearGradient>
+<symbol id="hat" viewBox="0 0 64 64"><path d="M11 43c0-13 9-23 21-23s21 10 21 23z" fill="url(#hy)"/><path d="M27 20.6V14a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v6.6c-1.6-.4-3.3-.6-5-.6s-3.4.2-5 .6z" fill="#F2A900"/><path d="M27 21v22h10V21c-1.6-.6-3.3-1-5-1s-3.4.4-5 1z" fill="#FFCB2E"/><path d="M5 44.5a3 3 0 0 1 3-3h48a3 3 0 0 1 3 3v.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#F2A900"/><path d="M17 33c1.5-5 5-8.5 9-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".55"/></symbol>
+</defs></svg>
+
+<style>
+#auth{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;padding:calc(var(--sat) + 30px) 24px calc(var(--sab) + 24px);overflow-y:auto;transition:opacity .4s var(--ease),transform .5s var(--ease)}
+#auth.gone{opacity:0;transform:translateY(-18px);pointer-events:none}
+#auth .mark{width:52px;height:52px;border-radius:16px;background:var(--b2);display:grid;place-items:center;margin-bottom:32px}
+#auth h1{font-size:38px;line-height:1.04;max-width:11ch}
+#auth p.sub{color:var(--mute);margin:12px 0 28px;max-width:32ch;font-size:16px}
+.fld{display:block;margin-bottom:12px}.fld span{display:block;font-size:13px;color:var(--mute);margin:0 0 6px 4px;font-weight:500}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:99px;background:var(--ink);color:#fff;font-weight:600;width:100%;transition:transform .15s var(--ease),opacity .2s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn.blue{background:var(--b)}.btn.yel{background:var(--y);color:var(--ink)}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.sm{height:42px;font-size:14px;width:auto;padding:0 18px}
+.fine{font-size:13px;color:var(--mute);text-align:center;margin-top:14px}
+.dots{display:flex;gap:18px;justify-content:center;margin:28px 0 34px}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--card2);transition:background .15s,transform .25s var(--ease)}
+.dots i.f{background:var(--ink);transform:scale(1.15)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px;max-width:290px;margin:0 auto}
+.pad button{height:68px;border-radius:50%;font:500 26px "Inter Tight",sans-serif;background:var(--card2);transition:transform .12s,background .15s}
+.pad button:active{transform:scale(.9);background:#E3E6EB}
+.pad .nil{background:none;font:500 14px Inter;color:var(--mute)}
+</style>
+<div id="auth" hidden></div>
+
+<style>
+#app{position:fixed;inset:0;opacity:0;transition:opacity .45s var(--ease)}
+#app.on{opacity:1}
+.view{position:absolute;inset:0 0 calc(var(--tab) + var(--sab));overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--sat) + 20px) 18px 30px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s var(--ease),transform .4s var(--ease),visibility 0s .4s;-webkit-overflow-scrolling:touch}
+.view.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 2px 20px}
+.vh h1{font-size:32px;line-height:1.05}
+.vh .k{font-size:13px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--sh)}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:28px 4px 12px}
+.sec h2{font-size:18px}
+.sec button{font-size:14px;color:var(--b);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--card2);color:var(--mute);white-space:nowrap}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;display:none}
+.chip.dot::before{display:block}
+.s-critical{color:var(--cr);background:#FDECEC}
+.s-high{color:var(--hi);background:#FEF0E6}
+.s-medium{color:#A87A00;background:var(--y2)}
+.s-low{color:var(--b);background:var(--b2)}
+.s-ok{color:var(--g);background:var(--g2)}
+.row{display:flex;align-items:center;gap:12px}
+.list{padding:6px}
+.list .it{display:flex;align-items:center;gap:13px;padding:12px;border-radius:18px;transition:background .15s;width:100%;text-align:left}
+.list .it:active{background:var(--card2)}
+.thumb{width:52px;height:52px;border-radius:14px;object-fit:cover;background:var(--card2);flex:none}
+.t1{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t2{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow{flex:1;min-width:0}
+.empty{padding:28px 18px;text-align:center;color:var(--mute);font-size:14px}
+.badge{font-size:11px;font-weight:600;color:var(--mute);background:var(--card2);border-radius:99px;padding:3px 9px}
+.ico-t{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none}
+</style>
+<div id="app">
+
+<style>
+.hero{position:relative;border-radius:28px;overflow:hidden;background:#2F5BFF;color:#fff;height:clamp(260px,62vw,340px);display:block;width:100%;text-align:left;transition:transform .2s var(--ease);box-shadow:0 18px 40px rgba(47,91,255,.28)}
+.hero:active{transform:scale(.985)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .cap{position:absolute;left:20px;right:18px;bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hero h2{font-size:26px;line-height:1.05}
+.hero .cap p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
+.hero .go{width:56px;height:56px;border-radius:50%;background:var(--y);display:grid;place-items:center;color:var(--ink);flex:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.hero .sweep{animation:sweep 3s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes sweep{from{transform:translateY(-12%)}to{transform:translateY(112%)}}
+.hero .bx{animation:bxin 3s var(--ease) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bxin{0%,22%{opacity:0;transform:scale(1.1)}34%,88%{opacity:1;transform:none}100%{opacity:0}}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:9px;padding:15px 4px 13px;border-radius:22px;background:var(--card);box-shadow:var(--sh);font-size:12px;font-weight:500;transition:transform .15s var(--ease)}
+.qa button:active{transform:scale(.94)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{padding:16px}
+.stat b{display:block;font:600 30px/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.stat span{font-size:12px;color:var(--mute);font-weight:500}
+.inst{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;margin-top:14px;width:100%;text-align:left}
+</style>
+<section class="view on" id="v-home"></section>
+<section class="view" id="v-jobs"></section>
+
+<style>
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 16px;padding:2px 18px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;height:40px;padding:0 17px;border-radius:99px;background:var(--card);box-shadow:var(--sh);font-size:14px;font-weight:500;transition:background .2s,color .2s}
+.seg button.on{background:var(--ink);color:#fff}
+.calc .res{padding:22px;border-radius:26px;background:linear-gradient(140deg,#3A66FF,#1E40E6);color:#fff;margin-bottom:14px;box-shadow:0 18px 40px rgba(47,91,255,.25)}
+.calc .res .big{font:600 clamp(38px,12vw,52px)/1 "Inter Tight",sans-serif;letter-spacing:-.035em;white-space:nowrap}
+.calc .res .lab{font-size:13px;color:rgba(255,255,255,.72);margin-bottom:8px}
+.calc .res dl{display:grid;grid-template-columns:1fr auto;gap:9px 12px;margin:18px 0 0;font-size:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+.calc .res dt{color:rgba(255,255,255,.72)}.calc .res dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.calc .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.unit{position:relative}.unit em{position:absolute;right:14px;bottom:15px;font-style:normal;font-size:13px;color:var(--mute);pointer-events:none}
+.unit input{padding-right:54px;background:var(--card);box-shadow:var(--sh)}
+details.g+details.g{border-top:1px solid var(--line)}
+details.g summary{list-style:none;display:flex;align-items:center;gap:13px;padding:14px 8px;cursor:pointer;font-weight:600}
+details.g summary::-webkit-details-marker{display:none}
+details.g summary>.i:last-child{margin-left:auto;transition:transform .3s var(--ease);color:var(--mute)}
+details.g[open] summary>.i:last-child{transform:rotate(90deg)}
+details.g .b{padding:0 8px 16px 63px;font-size:14.5px}
+details.g .b p{margin:0 0 10px}
+details.g .b ul{margin:0;padding-left:18px}details.g .b li{margin:5px 0}
+.chk{display:flex;align-items:center;gap:14px;padding:14px;width:100%;text-align:left;border-radius:18px;transition:background .15s}
+.chk:active{background:var(--card2)}
+.chk .bx{width:28px;height:28px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none;transition:background .25s;color:#fff}
+.chk .bx .i{opacity:0;transform:scale(.4);transition:opacity .2s,transform .35s var(--ease)}
+.chk.on .bx{background:var(--g)}.chk.on .bx .i{opacity:1;transform:none}
+.chk.on .t1{color:var(--mute);text-decoration:line-through}
+.bar{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .6s var(--ease)}
+</style>
+<section class="view" id="v-tools"></section>
+<section class="view" id="v-me"></section>
+
+<style>
+nav.tabs{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tab) + var(--sab));padding-bottom:var(--sab);background:#fff;box-shadow:0 -1px 0 var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;color:#A3A8B1;transition:color .2s}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs .sc{position:relative}
+nav.tabs .sc span{position:absolute;top:-22px;width:64px;height:64px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px rgba(255,184,0,.45),0 0 0 6px #fff;transition:transform .2s var(--ease)}
+nav.tabs .sc:active span{transform:scale(.9)}
+nav.tabs .sc em{font-style:normal;margin-top:36px}
+</style>
+<nav class="tabs" id="tabs"></nav>
+</div>
+
+<style>
+#scan{position:fixed;inset:0;z-index:40;background:#000;color:#fff;opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .35s var(--ease),transform .45s var(--ease),visibility 0s .45s;overflow:hidden}
+#scan.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#scan video,#scan canvas{position:absolute;inset:0;width:100%;height:100%}
+#scan video{object-fit:cover}
+#scan .top{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 12px) 14px 34px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.5),transparent);z-index:3}
+.cb{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;flex:none;transition:transform .15s,background .2s}
+.cb:active{transform:scale(.9)}.cb.on{background:#fff;color:#111}
+.pill{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.14);font-size:13px;font-weight:500;margin:0 auto;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--g);flex:none}
+.pill.busy i{background:var(--y);animation:blink .9s infinite}
+.pill.warn i{background:var(--y)}
+@keyframes blink{50%{opacity:.25}}
+#scan .bot{position:absolute;left:0;right:0;bottom:0;padding:44px 0 calc(var(--sab) + 20px);background:linear-gradient(transparent,rgba(0,0,0,.65));z-index:3}
+.tray{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 14px;scrollbar-width:none;min-height:96px;align-items:flex-end}
+.tray::-webkit-scrollbar{display:none}
+.fc{flex:0 0 min(78vw,300px);scroll-snap-align:center;background:#fff;color:var(--ink);border-radius:22px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;text-align:left;animation:rise .45s var(--ease) both;transition:transform .25s var(--ease),box-shadow .25s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.fc.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--y),0 10px 30px rgba(0,0,0,.25)}
+.fc .sv{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.fc .t2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fc .go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.ctrl{display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+.shut i{width:62px;height:62px;border-radius:50%;background:#fff;display:block;transition:transform .15s,background .2s}
+.shut:active i{transform:scale(.86);background:var(--y)}
+.hint{font-size:12px;color:rgba(255,255,255,.75);text-align:center;margin-bottom:12px;height:16px;transition:opacity .3s}
+#scan .fb{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:40px 28px;text-align:center;background:#fff;color:var(--ink);z-index:2}
+#scan .fb.on{display:flex}
+#scan .fb h2{font-size:26px;margin:18px 0 8px}
+#scan .fb p{color:var(--mute);margin:0 auto 26px;max-width:32ch;font-size:15px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#flash.go{animation:fl .45s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+</style>
+<section id="scan" aria-label="Live scanner">
+  <video id="vid" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+  <div class="fb" id="fb"></div>
+  <div id="flash"></div>
+  <div class="top">
+    <button class="cb" id="scClose" aria-label="Close scanner"></button>
+    <div class="pill" id="scPill"><i></i><span>Starting camera</span></div>
+    <button class="cb" id="scTorch" aria-label="Torch" style="visibility:hidden"></button>
+  </div>
+  <div class="bot">
+    <div class="tray" id="tray"></div>
+    <div class="hint" id="hint">Point at a wall, roof, door or fitting</div>
+    <div class="ctrl">
+      <button class="cb" id="scGal" aria-label="Pick a photo"></button>
+      <button class="shut" id="scShut" aria-label="Capture full report"><i></i></button>
+      <button class="cb" id="scPause" aria-label="Pause live scanning"></button>
+    </div>
+  </div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:70;pointer-events:none}
+.sheet .scrim{position:absolute;inset:0;background:rgba(11,12,14,.38);opacity:0;transition:opacity .35s var(--ease)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:calc(100dvh - var(--sat) - 24px);background:var(--bg);border-radius:30px 30px 0 0;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .5s var(--ease);will-change:transform}
+.sheet.full .panel{height:calc(100dvh - var(--sat) - 24px)}
+.sheet.open{pointer-events:auto}.sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
+.grab{padding:10px 0 6px;display:grid;place-items:center;touch-action:none;cursor:grab;flex:none}
+.grab i{width:38px;height:5px;border-radius:9px;background:#D7DAE0}
+.sheet .sc{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px calc(var(--sab) + 26px);flex:1}
+.sheet .ft{flex:none;padding:10px 14px calc(var(--sab) + 12px);background:var(--bg)}
+.sh h2{font-size:26px;line-height:1.1}
+.shot{position:relative;border-radius:24px;overflow:hidden;background:#111;margin:16px 0}
+.shot img{display:block;width:100%;max-height:52vh;object-fit:contain;background:#111}
+.shot svg{position:absolute;inset:0;width:100%;height:100%}
+.shimmer{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);background-size:250% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{from{background-position:120% 0}to{background-position:-120% 0}}
+.scanln{position:absolute;left:0;right:0;height:2px;background:var(--y);box-shadow:0 0 18px 4px rgba(255,194,26,.6);animation:sweep 1.8s ease-in-out infinite alternate}
+.steps{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--card2);border-top-color:var(--b);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.score{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:12px}
+.ring{width:70px;height:70px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 21px "Inter Tight";letter-spacing:-.03em}
+.fd{margin-bottom:10px;overflow:hidden}
+.fd>button{display:flex;align-items:center;gap:12px;width:100%;padding:15px;text-align:left}
+.fd .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 14px "Inter Tight";color:#fff;flex:none}
+.fd .body{display:none;padding:0 16px 18px;font-size:14.5px}
+.fd.open .body{display:block;animation:rise .35s var(--ease)}
+.fd .body h4{font:600 12px Inter;color:var(--mute);margin:18px 0 7px}
+.fd .body p{margin:0}
+.fd ol{margin:0;padding-left:20px}.fd ol li{margin:6px 0}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.mt td:nth-child(2){color:var(--mute);padding:8px 10px;white-space:nowrap}
+.mt td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.mt tr.tot td{border:0;font-weight:700;padding-top:11px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.warnbox{display:flex;gap:10px;padding:13px;border-radius:16px;background:var(--y2);font-size:14px}
+.warnbox .i{color:#B98500}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.msgs{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.msg{max-width:86%;padding:12px 15px;border-radius:22px;font-size:15px;white-space:pre-wrap;animation:rise .3s var(--ease);user-select:text;-webkit-user-select:text}
+.msg.u{align-self:flex-end;background:var(--b);color:#fff;border-bottom-right-radius:8px}
+.msg.a{align-self:flex-start;background:var(--card);box-shadow:var(--sh);border-bottom-left-radius:8px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.cbar{display:flex;gap:8px;align-items:flex-end}
+.cbar textarea{resize:none;max-height:120px;border-radius:24px;padding:13px 17px;background:var(--card);box-shadow:var(--sh)}
+.cbar button{width:50px;height:50px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+.sugg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.sugg button{flex:none;font-size:13px;padding:9px 13px;border-radius:99px;background:var(--card);box-shadow:var(--sh)}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--sab) + 20px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease);z-index:120;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="sheet" id="sheet"><div class="scrim"></div><div class="panel"><div class="grab"><i></i></div><div class="sc"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" hidden>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fmt=(n,d=0)=>Number(n||0).toLocaleString('en-ZA',{maximumFractionDigits:d,minimumFractionDigits:d});
+const R=n=>'R'+fmt(Math.round(n||0));
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const HAT=s=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><use href="#hat"/></svg>`;
+
+const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',jobs:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5v14l11-7z"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="m9 6 6 6-6 6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',speak:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',pin:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'};
+const ico=(n,s=22,w=1.8)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+
+const SEV={critical:{c:'#E5484D',t:'Critical',w:3.2},high:{c:'#F76B15',t:'High',w:2},medium:{c:'#FFC21A',t:'Medium',w:1},low:{c:'#2F5BFF',t:'Low',w:.4},ok:{c:'#12B76A',t:'Good',w:0}};
+const sev=s=>SEV[String(s||'').toLowerCase()]?String(s).toLowerCase():'medium';
+
+/* ---------- state ---------- */
+const LS='plumb.v2';
+const SAMPLE_JOBS=[
+ {id:'j1',name:'Mokoena house',addr:'Jacaranda Ave, Pretoria East',type:'Exterior repaint and damp repairs',due:'2026-12-18',crew:['Sipho','Johan'],notes:'Client wants the boundary wall done before Christmas.',sample:true},
+ {id:'j2',name:'Gardens flat, unit 4',addr:'Kloof St, Cape Town',type:'Bathroom refit',due:'2027-01-09',crew:['Ayanda'],notes:'Old geyser in roof space, check drip tray.',sample:true},
+ {id:'j3',name:'Ridge Road offices',addr:'Umhlanga, Durban',type:'Ceilings and lighting',due:'2027-01-22',crew:['Thabo','Pieter','Lindiwe'],notes:'',sample:true}];
+const DEF={user:null,scans:[],jobs:SAMPLE_JOBS,checks:{},calc:{},chat:[],settings:{voice:true}};
+let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
+S=Object.assign(structuredClone(DEF),S);S.settings=Object.assign({},DEF.settings,S.settings);
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){S.scans=S.scans.slice(0,6);try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}}}
+
+/* ---------- install (PWA) ---------- */
+let deferred=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(cur==='home'||cur==='me')RENDER[cur]()});
+addEventListener('appinstalled',()=>{deferred=null;toast('Plumb installed. Open it from your apps.');RENDER[cur]()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+function installCard(i=2){if(standalone())return '';return `<button class="card inst rise" style="--i:${i}" id="instBtn"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('down')}</span><div class="grow"><div class="t1">Install Plumb</div><div class="t2">Opens full screen, like a real app</div></div><span class="btn sm blue" style="pointer-events:none">Install</span></button>`}
+async function doInstall(){
+  if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>({}));deferred=null;if(r.outcome==='accepted')buzz(15);return}
+  const framed=window.top!==window.self;
+  openSheet(`<div class="sh"><h2>Install Plumb</h2><p style="color:var(--mute);margin:10px 0 18px">${framed?'This is a preview. Open Plumb from its own link in Chrome on your phone, then:':'In Chrome on your phone:'}</p>
+  <div class="card" style="padding:6px">${[['Tap the ⋮ menu','Top right corner of Chrome'],['Tap “Install app”','On some phones it says “Add to Home screen”, then choose Install'],['Open Plumb from your apps','It runs full screen, no browser bars']].map(([a,b],i)=>`<div class="row" style="padding:12px"><span class="ico-t" style="background:var(--y2);font:600 16px 'Inter Tight'">${i+1}</span><div class="grow"><div class="t1">${a}</div><div class="t2" style="white-space:normal">${b}</div></div></div>`).join('')}</div>
+  <button class="btn" style="margin-top:16px" id="okI">Got it</button></div>`);$('#okI').onclick=closeSheet}
+
+/* ---------- toast & sheet ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const sheet=$('#sheet'),panel=$('.panel',sheet),sc=$('.sc',sheet);
+let onClose=null;
+function openSheet(html,{full=false,foot='',close}={}){
+  sheet.classList.toggle('full',full);sc.innerHTML=html;sc.scrollTop=0;
+  $('.ft',panel)?.remove();if(foot){const f=document.createElement('div');f.className='ft';f.innerHTML=foot;panel.appendChild(f)}
+  onClose=close||null;panel.style.transform='';requestAnimationFrame(()=>sheet.classList.add('open'));
+}
+function closeSheet(){sheet.classList.remove('open');try{speechSynthesis.cancel()}catch(e){};const c=onClose;onClose=null;c&&c()}
+$('.scrim',sheet).onclick=closeSheet;
+{let y0=null,dy=0;const g=$('.grab',sheet);
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;panel.style.transition='none';g.setPointerCapture(e.pointerId)});
+ g.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);panel.style.transform=`translateY(${dy}px)`});
+ const end=()=>{if(y0==null)return;y0=null;panel.style.transition='';panel.style.transform='';if(dy>110)closeSheet()};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);}
+
+/* ---------- demo knowledge base ---------- */
+const LIB=[
+ {label:'Peeling paint',element:'External plastered wall',category:'Paint',severity:'medium',note:'Scrape, prime, two coats exterior acrylic',diagnosis:'Paint film has lost adhesion and is flaking in sheets, exposing chalky plaster underneath.',cause:'Paint applied over a chalky or damp surface without a sealer, aggravated by sun and rain.',action:'repaint',steps:['Scrape all loose paint back to a firm edge.','Wire-brush and wash down; let it dry for 48 hours.','Fill small cracks with exterior crack filler.','Apply one coat of alkali-resistant plaster primer.','Apply two coats of exterior acrylic, 4 hours apart.'],materials:[{item:'Plaster primer',qty:'5 L',zar:420},{item:'Exterior acrylic',qty:'20 L',zar:1450},{item:'Exterior crack filler',qty:'1 kg',zar:95}],tools:['Scraper','Wire brush','Roller and tray','Extension pole'],hours:6,safety:'Eye protection while scraping. Use a footed ladder above 2 m.',compliance:''},
+ {label:'Plaster crack',element:'Internal wall',category:'Plaster',severity:'low',note:'Rake out, flexible filler, repaint',diagnosis:'Vertical hairline crack under 1 mm, typical of plaster shrinkage or minor movement.',cause:'Plaster shrinkage or slight thermal movement. Cosmetic at this width.',action:'repair',steps:['Measure the width: under 1 mm is cosmetic, 5 mm and up needs monitoring.','Rake the crack out into a shallow V.','Dust off and dampen the crack.','Fill with flexible crack filler, slightly proud.','Sand flush when dry, spot-prime and repaint the whole wall.'],materials:[{item:'Flexible crack filler',qty:'1 tube',zar:85},{item:'Fine sandpaper',qty:'2 sheets',zar:20}],tools:['Scraper','Filling knife','Sanding block'],hours:1.5,safety:'Wear a dust mask when sanding.',compliance:''},
+ {label:'Rising damp',element:'Base of wall',category:'Damp',severity:'high',note:'Check DPC, inject damp-proof course, re-plaster',diagnosis:'Tide mark and salt bloom up to about 600 mm from the floor; plaster is soft and blown.',cause:'Failed or bridged damp-proof course, or ground and paving built up above DPC level.',action:'repair',steps:['Confirm rising damp: the tide mark is level and highest near the floor.','Lower soil or paving outside to 150 mm below DPC.','Hack off damp plaster to 1 m high.','Drill and inject silicone DPC cream along the mortar course.','Let the wall dry, then re-plaster with a salt-resistant render.','Seal with damp-proof primer before painting.'],materials:[{item:'DPC injection cream',qty:'1 L',zar:650},{item:'Cement 42.5N (50 kg)',qty:'2 bags',zar:220},{item:'Plaster sand',qty:'0.3 m³',zar:280},{item:'Damp-proof primer',qty:'5 L',zar:520}],tools:['Hammer drill, 12 mm bit','Injection gun','Bolster and hammer','Plastering trowel'],hours:12,safety:'Eye and hearing protection when hacking plaster. Dust mask.',compliance:'SANS 10400-J requires a working DPC.'},
+ {label:'Rusted roof sheet',element:'IBR roof sheeting',category:'Roofing',severity:'high',note:'Treat rust, replace holed sheets, new fixings',diagnosis:'Rust spreading from fixings and laps; some areas close to perforation.',cause:'Paint system failure, ponding at laps and perished fixing washers.',action:'repair',steps:['From crawl boards, mark sheets that are holed; those get replaced.','Wire-brush rust spots to bare steel.','Apply rust converter, then metal primer.','Replace perished fixings with new screws and EPDM washers.','Finish with two coats of acrylic roof paint.'],materials:[{item:'Rust converter',qty:'1 L',zar:240},{item:'Metal primer',qty:'5 L',zar:560},{item:'Acrylic roof paint',qty:'20 L',zar:1650},{item:'Roof screws with washers',qty:'100',zar:380}],tools:['Crawl boards','Harness and anchor','Wire brush','Cordless driver'],hours:10,safety:'Working at height: fall protection plan, harness and anchor required. Never step between purlins.',compliance:'Construction Regulations 2014: fall protection above 2 m.'},
+ {label:'Swollen door',element:'Hollow-core internal door',category:'Doors & windows',severity:'medium',note:'Replace leaf, seal all six edges',diagnosis:'Bottom edge delaminating and swollen; the door binds on the frame.',cause:'Unsealed bottom edge absorbing moisture from floor washing or a bathroom.',action:'replace',steps:['Measure the opening: standard SA leaf is 813 × 2032 mm.','Remove the old leaf; reuse sound hinges.','Trim the new leaf: 3 mm gap at sides, 8 mm at the floor.','Seal all six edges, top and bottom included, before hanging.','Hang, fit the lock, check it closes without binding.'],materials:[{item:'Hollow-core door 813 × 2032',qty:'1',zar:650},{item:'Wood primer and enamel',qty:'1 L each',zar:380}],tools:['Plane','Chisels','Drill','Spirit level'],hours:3,safety:'Eye protection when planing. Two people to lift the door.',compliance:''},
+ {label:'Exposed wiring',element:'Plug point',category:'Electrical',severity:'critical',note:'Isolate circuit now. Registered electrician only',diagnosis:'Cover plate missing with live conductors visible at the box.',cause:'Damaged or removed cover plate, possibly a DIY alteration.',action:'specialist',steps:['Switch off the breaker and lock it out. Tag the DB.','Tape off the area and keep people away.','Do not touch the conductors unless you are qualified.','Call a registered electrician to fit a new socket and plate.','Ask for an updated Certificate of Compliance if the circuit was altered.'],materials:[{item:'Double socket and plate',qty:'1',zar:120},{item:'Lockout kit',qty:'1',zar:250}],tools:['Lockout tag','Voltage tester (electrician)'],hours:1,safety:'Electrocution risk. Isolate first; only a registered person may repair it.',compliance:'SANS 10142-1: registered electrician and CoC.'},
+ {label:'Cracked tiles',element:'Floor tiling',category:'Tiling',severity:'medium',note:'Check for hollow tiles, replace and regrout',diagnosis:'Several tiles cracked across, some sound hollow when tapped.',cause:'Poor adhesive coverage (dot-and-dab) or no movement joints at the perimeter.',action:'replace',steps:['Tap tiles with a coin to find hollow ones; mark them.','Cut out the grout with a grout rake, then break out the tile from the centre.','Scrape old adhesive back to a flat bed.','Back-butter the new tile and use a notched trowel for full coverage.','Level, let it cure 24 hours, then grout and seal.'],materials:[{item:'Matching tiles',qty:'4 + spares',zar:480},{item:'Tile adhesive 20 kg',qty:'1 bag',zar:165},{item:'Grout 5 kg',qty:'1 bag',zar:120}],tools:['Grout rake','Cold chisel','Notched trowel','Rubber mallet'],hours:3,safety:'Safety glasses: broken tile shards are sharp.',compliance:''},
+ {label:'Ceiling water stain',element:'Gypsum ceiling',category:'Ceilings',severity:'medium',note:'Find leak above, stain-block, repaint',diagnosis:'Brown ring stain with slight sag in the board.',cause:'Roof leak, a leaking geyser or pipe in the roof space.',action:'repair',steps:['Check the roof space above: geyser, pipes, flashings, sheet laps.','Fix the leak source first.','If the board sags or is soft, cut out and replace the section.','Seal the stain with a stain-blocking primer.','Repaint the full ceiling for an even finish.'],materials:[{item:'Stain-block primer',qty:'1 L',zar:210},{item:'Ceiling PVA',qty:'5 L',zar:390},{item:'Gypsum board (if needed)',qty:'1 sheet',zar:260}],tools:['Torch','Crawl boards','Drywall saw','Roller'],hours:3,safety:'Only step on joists and crawl boards in the roof space.',compliance:''},
+ {label:'Blocked gutter',element:'Gutter and downpipe',category:'Roofing',severity:'low',note:'Clear debris, check fall, fit leaf guard',diagnosis:'Leaves and silt in the gutter, water overflowing at the corner.',cause:'Debris build-up and poor fall to the outlet.',action:'repair',steps:['Scoop out debris from a secured ladder.','Flush with a hose toward the outlet.','Check fall: about 1:500 toward the downpipe.','Re-seal leaking joints with gutter sealant.','Fit a leaf guard if trees overhang.'],materials:[{item:'Gutter sealant',qty:'1 tube',zar:110},{item:'Leaf guard mesh',qty:'6 m',zar:280}],tools:['Ladder with stand-off','Gutter scoop','Hose'],hours:2,safety:'Ladder footed or tied off; three points of contact.',compliance:''},
+ {label:'Failed sealant',element:'Bath or basin joint',category:'Plumbing',severity:'low',note:'Cut out, clean, reseal with sanitary silicone',diagnosis:'Silicone is black with mould and lifting at the corner.',cause:'Old or acetic silicone breaking down; joint moves when the bath is filled.',action:'repair',steps:['Cut out the old silicone completely with a blade.','Clean with spirits and let it dry fully.','Fill the bath with water to open the joint.','Run a continuous bead of sanitary silicone and tool it smooth.','Leave 24 hours before draining and using.'],materials:[{item:'Sanitary silicone',qty:'1 tube',zar:95},{item:'Mineral spirits',qty:'500 ml',zar:60}],tools:['Silicone remover blade','Caulking gun','Tooling spatula'],hours:1,safety:'Ventilate the room. Gloves for spirits.',compliance:''},
+ {label:'Sound brickwork',element:'Face brick wall',category:'Masonry',severity:'ok',note:'Good condition. No action needed',diagnosis:'Joints full and even, no cracking or spalling visible.',cause:'',action:'monitor',steps:['Recheck at the next site visit.'],materials:[],tools:[],hours:0,safety:'',compliance:''}];
+const ORDER=[0,1,10,7,6,9,2,8,4,3,5];
+let rot=0;
+
+/* salient regions: finds areas of real visual detail so demo highlights sit on actual objects */
+function grayOf(src,sx,sy,sw,sh){const W=40,H=Math.max(24,Math.round(40*sh/sw));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,W,H);const d=x.getImageData(0,0,W,H).data;const g=new Float32Array(W*H);for(let i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return{g,W,H}}
+function salient({g,W,H},{n=3,top=.12,bot=.7}={}){
+  let m=0;for(const v of g)m+=v;m/=g.length;let vv=0;for(const v of g)vv+=(v-m)**2;vv/=g.length;if(vv<35)return[];
+  const cols=4,rows=Math.max(4,Math.round(cols*H/W)),cw=W/cols,ch=H/rows,cells=[];
+  for(let r=0;r<rows;r++){const cy=(r+.5)/rows;if(cy<top||cy>bot)continue;for(let c=0;c<cols;c++){let e=0,n2=0;for(let y=Math.floor(r*ch);y<Math.min(H-1,Math.floor((r+1)*ch));y++)for(let x=Math.floor(c*cw);x<Math.min(W-1,Math.floor((c+1)*cw));x++){const i=y*W+x;e+=Math.abs(g[i+1]-g[i])+Math.abs(g[i+W]-g[i]);n2++}cells.push({r,c,s:e/(n2||1)})}}
+  cells.sort((a,b)=>b.s-a.s);const out=[];
+  for(const k of cells){if(out.length>=n||k.s<cells[0].s*.45)break;if(out.some(o=>Math.abs(o.r-k.r)<=1&&Math.abs(o.c-k.c)<=1))continue;out.push(k)}
+  return out.map(k=>{const w=Math.min(.6,cw*1.55/W),h=Math.min(.4,ch*1.55/H);let x=(k.c+.5)*cw/W-w/2,y=(k.r+.5)*ch/H-h/2;x=Math.max(.03,Math.min(.97-w,x));y=Math.max(.03,Math.min(.97-h,y));return{x,y,w,h}});
+}
+function nextLib(used){for(let i=0;i<ORDER.length;i++){const k=ORDER[(rot+i)%ORDER.length];if(!used.has(k)){rot=(rot+i+1)%ORDER.length;return k}}return ORDER[rot++%ORDER.length]}
+
+/* ---------- images ---------- */
+async function shrink(blob,max=1280,q=.82){
+  const bmp=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const t=document.createElement('canvas');const k=Math.min(1,520/Math.max(c.width,c.height));t.width=c.width*k;t.height=c.height*k;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  return {canvas:c,url:c.toDataURL('image/jpeg',.7),thumb:t.toDataURL('image/jpeg',.62)};
+}
+
+/* ---------- auth ---------- */
+const auth=$('#auth');
+function showAuth(){
+  auth.hidden=false;auth.classList.remove('gone');
+  if(S.user){
+    let pin='';
+    auth.innerHTML=`<div class="mark">${HAT(34)}</div><h1 class="rise">Welcome back, ${esc(S.user.name.split(' ')[0])}</h1><p class="sub rise" style="--i:1">Enter your PIN</p>
+    <div class="dots rise" style="--i:2" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad rise" style="--i:3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button class="nil" id="fresh">Not you?</button><button data-k="0">0</button><button class="nil" data-k="del" aria-label="Delete">Delete</button></div>`;
+    const dots=$$('#dots i');
+    auth.onclick=e=>{if(e.target.id==='fresh'){openSheet(`<div class="sh"><h2>Start fresh?</h2><p style="color:var(--mute)">This removes ${esc(S.user.name)}'s account, scans and jobs from this phone.</p><div class="acts"><button class="btn ghost" id="nk">Cancel</button><button class="btn" id="yk" style="background:var(--cr)">Remove</button></div></div>`);$('#nk').onclick=closeSheet;$('#yk').onclick=()=>{try{localStorage.removeItem(LS)}catch(e){}S=structuredClone(DEF);closeSheet();showAuth()};return}
+      const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;buzz(8);if(k==='del')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;
+      dots.forEach((d,i)=>d.classList.toggle('f',i<pin.length));
+      if(pin.length===4){if(pin===S.user.pin){setTimeout(enter,160)}else{const D=$('#dots');D.classList.add('shake');buzz([30,40,30]);setTimeout(()=>{D.classList.remove('shake');pin='';dots.forEach(d=>d.classList.remove('f'))},420)}}};
+  }else{
+    auth.onclick=null;
+    auth.innerHTML=`<div class="mark">${HAT(34)}</div><h1 class="rise">The expert on every site.</h1><p class="sub rise" style="--i:1">Point your camera at a problem. Plumb shows what's wrong, how to fix it and what it'll cost.</p>
+    <form id="su" class="rise" style="--i:2" novalidate>
+      <label class="fld"><span>Full name</span><input name="name" autocomplete="name" placeholder="Sipho Dlamini"></label>
+      <label class="fld"><span>Company</span><input name="co" autocomplete="organization" placeholder="Your construction company"></label>
+      <label class="fld"><span>Trade</span><select name="role">${['Owner / Manager','Foreman','Builder','Painter','Plumber','Electrician','Carpenter','Tiler','Roofer','General hand'].map(r=>`<option>${r}</option>`).join('')}</select></label>
+      <label class="fld"><span>Choose a 4-digit PIN</span><input name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
+      <button class="btn" style="margin-top:10px">Get started</button>
+      <p class="fine">Your account stays on this phone.</p>
+    </form>`;
+    $('#su').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')).trim(),pin=String(f.get('pin')).trim();
+      if(name.length<2)return toast('Enter your name');if(!/^\d{4}$/.test(pin))return toast('PIN must be 4 digits');
+      S.user={name,co:String(f.get('co')).trim(),role:f.get('role'),pin,since:today()};save();enter()};
+  }
+}
+function enter(){auth.classList.add('gone');setTimeout(()=>auth.hidden=true,500);$('#app').classList.add('on');go('home')}
+
+/* ---------- navigation ---------- */
+const TABS=[['home','Home','home'],['jobs','Jobs','jobs'],['scan','Scan','scan'],['tools','Tools','tools'],['me','Profile','user']];
+$('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='scan'?`<button class="sc" data-t="scan" aria-label="Scan"><span>${ico('scan',27,2.1)}</span><em>${l}</em></button>`:`<button data-t="${k}">${ico(i)}${l}</button>`).join('');
+$('#tabs').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;buzz(6);t==='scan'?openScanner():go(t)};
+let cur='home';
+function go(v){cur=v;$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===v));RENDER[v]();$('#v-'+v).scrollTop=0}
+function bindInstall(){const b=$('#instBtn');b&&(b.onclick=doInstall)}
+
+/* ---------- home ---------- */
+const openIssues=()=>S.scans.reduce((n,s)=>n+s.findings.filter(f=>!f.done&&sev(f.severity)!=='ok').length,0);
+function greet(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function heroSVG(){return `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3D68FF"/><stop offset="1" stop-color="#1D3FE0"/></linearGradient><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".09"/></pattern><pattern id="gr2" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#fff" stroke-opacity=".16"/></pattern><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC21A" stop-opacity="0"/><stop offset="1" stop-color="#FFC21A" stop-opacity=".28"/></linearGradient><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#1D3FE0" stop-opacity="0"/><stop offset="1" stop-color="#1A36C4" stop-opacity=".9"/></linearGradient></defs>
+<rect width="400" height="320" fill="url(#bg1)"/><rect width="400" height="320" fill="url(#gr)"/><rect width="400" height="320" fill="url(#gr2)"/>
+<g transform="translate(0 -52)"><g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" opacity=".92"><path d="M120 150 230 70l110 80"/><path d="M135 140v120h190V140"/><rect x="160" y="175" width="50" height="40"/><path d="M185 175v40M160 195h50"/><rect x="250" y="185" width="44" height="75"/><circle cx="286" cy="225" r="2.5" fill="#fff"/><path d="M290 96v-26h20v41"/><path d="M95 260h270" stroke-opacity=".5"/></g>
+<g stroke="#fff" stroke-opacity=".5" stroke-width="1" fill="none"><path d="M135 280h190M135 275v10M325 275v10"/></g><text x="230" y="296" text-anchor="middle" fill="#fff" fill-opacity=".6" font-family="Inter" font-size="10">9 600</text>
+<g class="bx"><path d="M164 166h-12v12M206 166h12v12M218 212v12h-12M152 212v12h12" stroke="#FFC21A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="152" y="166" width="66" height="58" rx="4" fill="#FFC21A" fill-opacity=".14"/><rect x="138" y="138" width="100" height="22" rx="11" fill="#FFC21A"/><circle cx="150" cy="149" r="3" fill="#0B0C0E"/><text x="158" y="153" fill="#0B0C0E" font-family="Inter" font-weight="600" font-size="11">Cracked pane</text></g>
+<g class="bx" style="animation-delay:.3s"><path d="M254 180h-10v10M290 180h10v10M300 256v10h-10M244 256v10h10" stroke="#12B76A" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="246" y="156" width="64" height="20" rx="10" fill="#12B76A"/><circle cx="257" cy="166" r="3" fill="#fff"/><text x="264" y="170" fill="#fff" font-family="Inter" font-weight="600" font-size="11">Door ok</text></g></g>
+<g class="sweep"><rect x="0" y="-70" width="400" height="70" fill="url(#sw)"/><rect x="0" y="-1" width="400" height="2" fill="#FFC21A"/></g>
+<rect width="400" height="320" fill="url(#fd)"/></svg>`}
+function rHome(){
+  const u=S.user||{name:'there'};const done=Object.values(S.checks[today()]||{}).filter(Boolean).length;
+  const v=$('#v-home');
+  v.innerHTML=`<div class="vh rise"><div><div class="k">${new Date().toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long'})}</div><h1>${greet()},<br>${esc(u.name.split(' ')[0])}</h1></div><div class="ico-t" style="width:46px;height:46px;background:#fff;box-shadow:var(--sh);border-radius:50%">${HAT(28)}</div></div>
+  <button class="hero rise" style="--i:1" id="hScan">${heroSVG()}<div class="cap"><div><h2>Scan a site</h2><p>Live camera finds defects as you move</p></div><span class="go">${ico('camera',24,2)}</span></div></button>
+  ${installCard(2)}
+  <div class="qa rise" style="--i:3"><button data-q="photo"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('image')}</span>Photo check</button><button data-q="chat"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('chat')}</span>Foreman</button><button data-q="calc"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('calc')}</span>Calculate</button><button data-q="safe"><span class="ico-t" style="background:var(--g2);color:var(--g)">${ico('shield')}</span>Safety</button></div>
+  <div class="sec rise" style="--i:4"><h2>Today</h2></div>
+  <div class="stats rise" style="--i:5"><div class="card stat"><b>${openIssues()}</b><span>Open issues</span></div><div class="card stat"><b>${S.jobs.length}</b><span>Active jobs</span></div><div class="card stat"><b>${done}<small style="font-size:15px;color:var(--mute)">/${SAFETY.length}</small></b><span>Safety checks</span></div></div>
+  <div class="sec rise" style="--i:6"><h2>Recent scans</h2>${S.scans.length?'<button id="hAll">See all</button>':''}</div>
+  <div class="card list rise" style="--i:7">${S.scans.length?S.scans.slice(0,4).map(scanRow).join(''):`<div class="empty">No scans yet. Tap the yellow button to scan your first wall, roof or fitting.</div>`}</div>`;
+  $('#hScan').onclick=openScanner;bindInstall();
+  v.querySelector('.qa').onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(q==='photo')pickPhoto();if(q==='chat')openChat();if(q==='calc'){toolTab='calc';go('tools')}if(q==='safe'){toolTab='safety';go('tools')}};
+  $('#hAll')&&($('#hAll').onclick=allScans);
+  v.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>openSaved(b.dataset.scan));
+}
+function scanRow(s){const n=s.findings.filter(f=>sev(f.severity)!=='ok').length;const worst=s.findings.map(f=>sev(f.severity)).sort((a,b)=>SEV[b].w-SEV[a].w)[0]||'ok';const job=S.jobs.find(j=>j.id===s.jobId);
+  return `<button class="it" data-scan="${s.id}"><img class="thumb" src="${s.thumb}" alt=""><div class="grow"><div class="t1">${esc(s.scene||'Inspection')}</div><div class="t2">${esc(job?job.name:'Unassigned')} · ${new Date(s.at).toLocaleDateString('en-ZA',{day:'numeric',month:'short'})}</div></div><span class="chip dot s-${worst}">${n} issue${n===1?'':'s'}</span></button>`}
+function allScans(){openSheet(`<div class="sh"><h2>All scans</h2><div class="card list" style="margin-top:16px">${S.scans.map(scanRow).join('')}</div></div>`,{full:true});sc.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>openSaved(b.dataset.scan))}
+
+/* ---------- jobs ---------- */
+function rJobs(){
+  const v=$('#v-jobs');
+  v.innerHTML=`<div class="vh rise"><div><div class="k">${S.jobs.length} active</div><h1>Jobs</h1></div><button class="btn sm" id="jNew">${ico('plus',18,2.2)}New job</button></div>
+  ${S.jobs.map((j,i)=>{const sc2=S.scans.filter(s=>s.jobId===j.id);const fs=sc2.flatMap(s=>s.findings.filter(f=>sev(f.severity)!=='ok'));const d=fs.filter(f=>f.done).length;const pct=fs.length?Math.round(d/fs.length*100):0;
+   return `<button class="card rise" style="--i:${i+1};display:block;width:100%;text-align:left;padding:18px;margin-bottom:12px" data-job="${j.id}"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><div class="t1" style="font-size:17px">${esc(j.name)}</div><div class="t2 row" style="gap:4px;margin-top:3px">${ico('pin',14)}${esc(j.addr)}</div></div>${j.sample?'<span class="badge">Sample</span>':''}</div>
+   <div class="t2" style="margin:12px 0 14px;white-space:normal;color:var(--ink)">${esc(j.type)}</div><div class="bar"><i style="width:${pct}%"></i></div>
+   <div class="row" style="justify-content:space-between;margin-top:9px;font-size:13px;color:var(--mute)"><span>${fs.length?`${d}/${fs.length} fixed`:'No issues logged'}</span><span>${j.crew.length} crew · ${j.due?new Date(j.due+'T12:00').toLocaleDateString('en-ZA',{day:'numeric',month:'short'}):'—'}</span></div></button>`}).join('')||'<div class="empty">No jobs yet.</div>'}`;
+  $('#jNew').onclick=()=>jobForm();
+  v.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>openJob(b.dataset.job));
+}
+function jobForm(j){
+  openSheet(`<form class="sh" id="jf"><h2>${j?'Edit job':'New job'}</h2><div style="height:16px"></div>
+  <label class="fld"><span>Job name</span><input name="name" value="${esc(j?.name)}" placeholder="Naidoo house"></label>
+  <label class="fld"><span>Address</span><input name="addr" value="${esc(j?.addr)}" placeholder="Street, suburb"></label>
+  <label class="fld"><span>Scope of work</span><input name="type" value="${esc(j?.type)}" placeholder="Roof repairs and repaint"></label>
+  <div class="calc"><div class="grid"><label class="fld"><span>Due date</span><input type="date" name="due" value="${esc(j?.due)}"></label><label class="fld"><span>Crew</span><input name="crew" value="${esc(j?.crew?.join(', '))}" placeholder="Sipho, Johan"></label></div></div>
+  <button class="btn" style="margin-top:8px">${j?'Save changes':'Create job'}</button></form>`);
+  $('#jf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const o={name:String(f.get('name')).trim()||'Untitled job',addr:String(f.get('addr')).trim(),type:String(f.get('type')).trim(),due:f.get('due'),crew:String(f.get('crew')).split(',').map(s=>s.trim()).filter(Boolean)};
+    if(j)Object.assign(j,o,{sample:false});else S.jobs.unshift({id:uid(),notes:'',...o});save();closeSheet();rJobs();toast(j?'Job updated':'Job created')};
+}
+function openJob(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;const scans=S.scans.filter(s=>s.jobId===id);
+  const issues=scans.flatMap(s=>s.findings.map((f,i)=>({f,s,i}))).filter(o=>sev(o.f.severity)!=='ok');
+  const cost=issues.filter(o=>!o.f.done).reduce((n,o)=>n+(o.f.materials||[]).reduce((a,m)=>a+(+m.zar||0),0),0);
+  openSheet(`<div class="sh"><div class="row" style="justify-content:space-between"><h2>${esc(j.name)}</h2>${j.sample?'<span class="badge">Sample</span>':''}</div>
+  <div class="t2 row" style="gap:4px;margin-top:6px">${ico('pin',14)}${esc(j.addr||'No address')}</div>
+  <div class="stats" style="margin-top:18px"><div class="card stat"><b>${issues.filter(o=>!o.f.done).length}</b><span>Open</span></div><div class="card stat"><b style="color:var(--g)">${issues.filter(o=>o.f.done).length}</b><span>Fixed</span></div><div class="card stat"><b style="font-size:22px">${R(cost)}</b><span>Materials left</span></div></div>
+  <div class="sec"><h2>Issues</h2><button id="jScan">Scan for this job</button></div>
+  <div class="card list">${issues.length?issues.map(o=>`<button class="chk ${o.f.done?'on':''}" data-s="${o.s.id}" data-i="${o.i}"><span class="bx">${ico('check',16,3)}</span><div class="grow"><div class="t1">${esc(o.f.label)}</div><div class="t2">${esc(o.f.element||o.f.category||'')} · ${SEV[sev(o.f.severity)].t}</div></div></button>`).join(''):'<div class="empty">No issues yet. Scan the site and save the result to this job.</div>'}</div>
+  <div class="sec"><h2>Crew</h2></div><div class="tags">${j.crew.map(c=>`<span class="chip" style="height:34px;font-size:13px;background:#fff;box-shadow:var(--sh);color:var(--ink)">${esc(c)}</span>`).join('')||'<span class="t2">No crew assigned</span>'}</div>
+  <div class="sec"><h2>Site notes</h2></div><textarea id="jNotes" rows="3" placeholder="Access, client requests, keys…" style="background:#fff;box-shadow:var(--sh)">${esc(j.notes)}</textarea>
+  <div class="acts"><button class="btn ghost" id="jEdit">Edit job</button><button class="btn ghost" id="jShare">${ico('wa',18)}Send list</button></div>
+  <button class="btn ghost" id="jDel" style="margin-top:10px;color:var(--cr)">${ico('trash',18)}Delete job</button></div>`,{full:true,close:()=>{if(cur==='jobs')rJobs()}});
+  sc.querySelectorAll('.chk').forEach(b=>b.onclick=()=>{const s=S.scans.find(x=>x.id===b.dataset.s);const f=s.findings[+b.dataset.i];f.done=!f.done;b.classList.toggle('on',f.done);buzz(10);save()});
+  $('#jNotes').oninput=e=>{j.notes=e.target.value;save()};
+  $('#jEdit').onclick=()=>jobForm(j);
+  $('#jScan').onclick=()=>{scanJob=j.id;closeSheet();openScanner()};
+  $('#jShare').onclick=()=>{const t=`*${j.name}* — ${j.addr}\nOpen issues:\n`+(issues.filter(o=>!o.f.done).map((o,i)=>`${i+1}. ${o.f.label} (${SEV[sev(o.f.severity)].t}) — ${o.f.note||''}`).join('\n')||'None');shareText(t)};
+  $('#jDel').onclick=()=>{S.jobs=S.jobs.filter(x=>x.id!==id);S.scans.forEach(s=>{if(s.jobId===id)s.jobId=null});save();closeSheet();rJobs();toast('Job deleted')};
+}
+let scanJob=null;
+
+/* ---------- tools ---------- */
+let toolTab='calc',calcK='paint';
+const CALC={
+ paint:{n:'Paint',f:[['area','Wall area','m²',40],['open','Less doors & windows','m²',4],['coats','Coats','',2],['cov','Coverage per coat','m²/L',8]],
+  run:v=>{const a=Math.max(0,v.area-v.open),L=a*v.coats/Math.max(.1,v.cov);let t20=Math.floor(L/20),r=L-t20*20,t5=Math.ceil(r/5);if(t5>=4){t20++;t5=0}return{lab:'Paint needed',big:fmt(L,1)+' L',rows:[['Paintable area',fmt(a,1)+' m²'],['Buy',`${t20?t20+' × 20 L':''}${t20&&t5?' + ':''}${t5?t5+' × 5 L':''}`||'—'],['Primer for new plaster',fmt(a/10,1)+' L']]}}},
+ bricks:{n:'Bricks',f:[['len','Wall length','m',6],['ht','Wall height','m',2.4],['open','Less openings','m²',2],['skin','Skins (1 or 2)','',1]],
+  run:v=>{const a=Math.max(0,v.len*v.ht-v.open),b=Math.ceil(a*50*Math.max(1,Math.round(v.skin))*1.05);return{lab:'Standard bricks (222 × 106 × 73)',big:fmt(b),rows:[['Wall area',fmt(a,1)+' m²'],['Includes breakage','5%'],['Cement for mortar',Math.ceil(b/1000*3.5)+' bags'],['Building sand',fmt(b/1000*.65,2)+' m³']]}}},
+ concrete:{n:'Concrete',f:[['l','Length','m',4],['w','Width','m',3],['t','Thickness','mm',100],['mpa','Strength','MPa',25]],
+  run:v=>{const m3=v.l*v.w*v.t/1000*1.05;const tb={15:[5.5,.75,.75],20:[6.5,.7,.7],25:[7,.65,.65],30:[8,.6,.6]};const k=[15,20,25,30].reduce((a,b)=>Math.abs(b-v.mpa)<Math.abs(a-v.mpa)?b:a);const [c,s,st]=tb[k];return{lab:`Concrete volume · ${k} MPa`,big:fmt(m3,2)+' m³',rows:[['Cement 42.5N (50 kg)',Math.ceil(m3*c)+' bags'],['Concrete sand',fmt(m3*s,2)+' m³'],['19 mm stone',fmt(m3*st,2)+' m³'],['Mesh ref 193 sheets',Math.ceil(v.l*v.w/12.5)+'']]}}},
+ tiles:{n:'Tiles',f:[['area','Area','m²',12],['tw','Tile width','mm',600],['th','Tile length','mm',600],['waste','Wastage','%',10]],
+  run:v=>{const ta=v.tw*v.th/1e6||1,n=Math.ceil(v.area*(1+v.waste/100)/ta);return{lab:`Tiles at ${v.tw} × ${v.th}`,big:fmt(n),rows:[['Area incl. wastage',fmt(v.area*(1+v.waste/100),1)+' m²'],['Adhesive 20 kg',Math.ceil(v.area/4)+' bags'],['Grout 5 kg',Math.ceil(v.area/10)+' bags']]}}},
+ plaster:{n:'Plaster',f:[['area','Wall area','m²',30],['thk','Thickness','mm',15]],
+  run:v=>{const vol=v.area*v.thk/1000*1.15;return{lab:'Plaster mortar · 1:5',big:fmt(vol,2)+' m³',rows:[['Cement 42.5N (50 kg)',Math.ceil(vol*6)+' bags'],['Plaster sand',fmt(vol*1.1,2)+' m³'],['Coverage','≈ 9 m² per bag']]}}}};
+const GUIDE=[
+ ['Cracks: how bad is it?','alert','var(--y2)','#B98500',`<p>Measure the widest point with a crack gauge or a coin.</p><ul><li><b>Under 1 mm:</b> cosmetic. Rake out, flexible filler, repaint.</li><li><b>1–5 mm:</b> slight. Fill and monitor. Pencil-mark each end and date it.</li><li><b>5–15 mm:</b> moderate. Find the cause (drains, trees, foundations). Get an engineer's opinion.</li><li><b>Over 15 mm, stepped through bricks, or doors sticking:</b> structural. Stop and call an engineer.</li></ul>`],
+ ['Damp: rising, penetrating or condensation','layers','var(--b2)','var(--b)',`<ul><li><b>Rising damp:</b> level tide mark up to about 1 m, salts, worst at floor. Check DPC and ground levels (150 mm below DPC).</li><li><b>Penetrating damp:</b> patches after rain, below windows, parapets or bad flashings. Fix the water entry, not the paint.</li><li><b>Condensation:</b> black mould in corners and bathrooms. Ventilation, extractor fans, anti-fungal wash.</li></ul>`],
+ ['Paint failure types','book','var(--b2)','var(--b)',`<ul><li><b>Peeling:</b> poor adhesion over chalky or damp surfaces. Scrape, plaster primer, repaint.</li><li><b>Blistering:</b> moisture behind the film. Find the moisture first.</li><li><b>Efflorescence:</b> white salts on new plaster. Brush dry, let it cure, alkali-resistant primer.</li><li><b>Chalking:</b> old paint powdering. Wash, seal with a binder, then topcoat.</li></ul>`],
+ ['Electrical red flags','bolt','#FDECEC','var(--cr)',`<p>Only a registered electrician may work on fixed wiring and issue a Certificate of Compliance (SANS 10142-1).</p><ul><li>Exposed conductors, burnt sockets, a warm DB or buzzing breaker: isolate, tag and call it in.</li><li>Press the earth leakage test button monthly. If it doesn't trip, flag it.</li><li>Never drill near sockets or switches without a cable detector.</li></ul>`],
+ ['Geysers and plumbing','layers','var(--b2)','var(--b)',`<ul><li>Geysers need a drip tray, vacuum breakers, pressure control valve and a properly piped overflow (SANS 10254). A PIRB-registered plumber issues the CoC.</li><li>A rusty tank base or a constantly dripping overflow means the geyser is near the end, or the valve is set too high.</li><li>Ceiling stains under bathrooms: check waste traps and grout before blaming the roof.</li></ul>`],
+ ['Doors and frames: repair or replace','book','var(--g2)','var(--g)',`<ul><li>Binding at the top latch corner: tighten or pack the top hinge first.</li><li>Swollen or delaminated hollow-core leaf: replace. Standard SA leaf is 813 × 2032 mm. Seal all six edges.</li><li>Steel frames rusting at the base: cut out and weld a new section, or replace, then seal the floor junction.</li></ul>`],
+ ['Roofs: what to check','shield','var(--g2)','var(--g)',`<ul><li>Rust at laps and fixings, perished washers, lifted sheets, cracked or slipped tiles, gaps at flashings and valleys.</li><li>Gutters should fall about 1:500 toward outlets and be clear of leaves.</li><li>Above 2 m you need a fall protection plan and harness (Construction Regulations 2014). Use crawl boards on sheeting.</li></ul>`]];
+const SAFETY=[['Hard hats, boots and hi-vis on','PPE'],['Gloves and eye protection for cutting and grinding','PPE'],['Ladders checked, footed and tied off','Height'],['Scaffold inspected and tagged','Height'],['Harness and anchor for work above 2 m','Height'],['Power tools and extension leads inspected','Tools'],['Circuit isolated and locked out before electrical work','Electrical'],['First aid kit stocked and on site','Emergency'],['Fire extinguisher accessible','Emergency'],['Site tidy, trip hazards cleared','Housekeeping']];
+function rTools(){
+  const v=$('#v-tools');
+  v.innerHTML=`<div class="vh rise"><div><div class="k">Site toolkit</div><h1>Tools</h1></div><button class="btn sm yel" id="tChat">${ico('chat',18)}Foreman</button></div>
+  <div class="seg rise" style="--i:1">${[['calc','Calculators'],['guide','Field guide'],['safety','Safety check']].map(([k,l])=>`<button data-tt="${k}" class="${toolTab===k?'on':''}">${l}</button>`).join('')}</div><div id="tBody"></div>`;
+  $('#tChat').onclick=()=>openChat();
+  v.querySelector('.seg').onclick=e=>{const k=e.target.closest('[data-tt]')?.dataset.tt;if(!k)return;toolTab=k;v.querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',b.dataset.tt===k));tBody()};
+  tBody();
+}
+function tBody(){
+  const b=$('#tBody');
+  if(toolTab==='calc'){
+    const c=CALC[calcK],vals=Object.assign(Object.fromEntries(c.f.map(f=>[f[0],f[3]])),S.calc[calcK]||{});
+    b.innerHTML=`<div class="seg" style="margin-bottom:16px">${Object.entries(CALC).map(([k,o])=>`<button data-ck="${k}" class="${k===calcK?'on':''}">${o.n}</button>`).join('')}</div>
+    <div class="calc rise"><div class="res" id="cRes"></div><div class="grid">${c.f.map(f=>`<label class="fld unit" style="${c.f.length%2&&f===c.f[c.f.length-1]?'grid-column:1/-1':''}"><span>${f[1]}</span><input type="number" inputmode="decimal" step="any" data-f="${f[0]}" value="${esc(vals[f[0]])}">${f[2]?`<em>${f[2]}</em>`:''}</label>`).join('')}</div>
+    <p class="fine" style="text-align:left">Rule-of-thumb site estimates. Confirm with your supplier and the engineer's spec.</p></div>`;
+    const calc=()=>{const v={};b.querySelectorAll('[data-f]').forEach(i=>v[i.dataset.f]=parseFloat(i.value)||0);S.calc[calcK]=v;save();const r=c.run(v);$('#cRes').innerHTML=`<div class="lab">${esc(r.lab)}</div><div class="big">${esc(r.big)}</div><dl>${r.rows.map(([a,z])=>`<dt>${esc(a)}</dt><dd>${esc(z)}</dd>`).join('')}</dl>`};
+    b.querySelectorAll('[data-f]').forEach(i=>i.oninput=calc);calc();
+    b.querySelector('.seg').onclick=e=>{const k=e.target.closest('[data-ck]')?.dataset.ck;if(k){calcK=k;tBody()}};
+  }else if(toolTab==='guide'){
+    b.innerHTML=`<div class="card rise" style="padding:4px 10px">${GUIDE.map(([t,i,bg,fg,h])=>`<details class="g"><summary><span class="ico-t" style="background:${bg};color:${fg}">${ico(i,20)}</span><span class="grow">${t}</span>${ico('chev',18)}</summary><div class="b">${h}</div></details>`).join('')}</div>
+    <button class="btn ghost rise" style="margin-top:16px;--i:1;background:#fff;box-shadow:var(--sh)" id="gAsk">${ico('chat',18)}Ask the foreman something else</button>`;
+    $('#gAsk').onclick=()=>openChat();
+  }else{
+    const d=S.checks[today()]||(S.checks[today()]={});const n=()=>Object.values(d).filter(Boolean).length;
+    b.innerHTML=`<div class="card rise" style="padding:18px;margin-bottom:12px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b class="disp" style="font-size:18px">Daily toolbox check</b><span class="t2" id="sN">${n()}/${SAFETY.length}</span></div><div class="bar"><i id="sBar" style="width:${n()/SAFETY.length*100}%"></i></div><div class="t2" style="margin-top:10px;white-space:normal">${new Date().toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long'})} · resets each morning</div></div>
+    <div class="card list rise" style="--i:1">${SAFETY.map(([t,c],i)=>`<button class="chk ${d[i]?'on':''}" data-c="${i}"><span class="bx">${ico('check',16,3)}</span><div class="grow"><div class="t1" style="white-space:normal">${t}</div><div class="t2">${c}</div></div></button>`).join('')}</div>
+    <p class="fine">Emergency: 112 from any mobile · Ambulance 10177 · Police 10111</p>`;
+    b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{const i=x.dataset.c;d[i]=!d[i];x.classList.toggle('on',d[i]);buzz(10);save();$('#sN').textContent=n()+'/'+SAFETY.length;$('#sBar').style.width=n()/SAFETY.length*100+'%';if(n()===SAFETY.length)toast('All checks done. Safe work today.')});
+  }
+}
+
+/* ---------- profile ---------- */
+function rMe(){
+  const u=S.user||{};const v=$('#v-me');const ini=(u.name||'?').split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+  const all=S.scans.flatMap(s=>s.findings);
+  v.innerHTML=`<div class="vh rise"><div><div class="k">${esc(u.co||'Your company')}</div><h1>Profile</h1></div></div>
+  <div class="card rise row" style="padding:18px;--i:1"><div style="width:58px;height:58px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font:600 20px 'Inter Tight'">${esc(ini)}</div><div class="grow"><div class="t1" style="font-size:18px">${esc(u.name)}</div><div class="t2">${esc(u.role)} · since ${u.since?new Date(u.since+'T12:00').toLocaleDateString('en-ZA',{month:'short',year:'numeric'}):'today'}</div></div></div>
+  <div class="stats rise" style="margin-top:12px;--i:2"><div class="card stat"><b>${S.scans.length}</b><span>Scans</span></div><div class="card stat"><b>${all.filter(f=>sev(f.severity)!=='ok').length}</b><span>Issues found</span></div><div class="card stat"><b style="color:var(--g)">${all.filter(f=>f.done).length}</b><span>Fixed</span></div></div>
+  ${installCard(3)}
+  <div class="card list rise" style="margin-top:14px;--i:4">
+   <button class="it" id="pVoice"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('speak',20)}</span><span class="grow t1">Read fixes aloud</span><span class="chip ${S.settings.voice?'s-ok':''}">${S.settings.voice?'On':'Off'}</span></button>
+   <button class="it" id="pClear"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('trash',20)}</span><span class="grow t1">Clear all scans</span>${ico('chev',18)}</button>
+   <button class="it" id="pOut"><span class="ico-t" style="background:var(--card2)">${ico('out',20)}</span><span class="grow t1">Lock app</span>${ico('chev',18)}</button></div>
+  <p class="fine">Plumb 1.1 · demo build · results are illustrative</p>`;
+  bindInstall();
+  $('#pVoice').onclick=()=>{S.settings.voice=!S.settings.voice;save();rMe()};
+  $('#pClear').onclick=()=>{openSheet(`<div class="sh"><h2>Clear all scans?</h2><p style="color:var(--mute)">${S.scans.length} scans will be removed from this phone. Jobs stay.</p><div class="acts"><button class="btn ghost" id="nk">Cancel</button><button class="btn" id="yk" style="background:var(--cr)">Clear</button></div></div>`);$('#nk').onclick=closeSheet;$('#yk').onclick=()=>{S.scans=[];save();closeSheet();rMe();toast('Scans cleared')}};
+  $('#pOut').onclick=()=>{$('#app').classList.remove('on');showAuth()};
+}
+const RENDER={home:rHome,jobs:rJobs,tools:rTools,me:rMe};
+
+/* ---------- photo check + reports ---------- */
+function pickPhoto(){openSheet(`<div class="sh"><h2>Photo check</h2><p style="color:var(--mute);margin:8px 0 18px">Take a clear photo of the problem area, 1 to 2 m back, in good light.</p><div class="acts" style="margin-top:0"><button class="btn blue" id="ppC">${ico('camera',20)}Camera</button><button class="btn ghost" id="ppG">${ico('image',20)}Gallery</button></div></div>`);
+  $('#ppC').onclick=()=>$('#fCam').click();$('#ppG').onclick=()=>$('#fGal').click()}
+['#fCam','#fGal'].forEach(s=>$(s).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)analyse(f)});
+const STEPS=['Reading surfaces and materials','Looking for cracks, damp and rust','Checking electrical and plumbing','Working out the fix','Pricing materials in rand'];
+const SCENES=['Wall and openings','Interior room check','Exterior elevation','Roof and gutter line','Wet area inspection','Site walk-through'];
+async function analyse(file,{preset}={}){
+  let img;try{img=await shrink(file)}catch(e){toast('Could not read that image');return}
+  openSheet(`<div class="sh"><h2>Inspecting…</h2><div class="shot"><img src="${img.url}" alt="Photo being inspected"><div class="shimmer"></div><div class="scanln"></div></div><div class="steps"><span class="spin"></span><span id="stT">${STEPS[0]}</span></div></div>`,{full:true});
+  let k=0;const iv=setInterval(()=>{const t=$('#stT');if(t)t.textContent=STEPS[++k%STEPS.length]},700);
+  await sleep(3200);clearInterval(iv);
+  let findings;
+  if(preset&&preset.length)findings=preset;
+  else{const boxes=salient(grayOf(img.canvas,0,0,img.canvas.width,img.canvas.height),{n:3,top:.05,bot:.95});const used=new Set();
+    findings=boxes.map(b=>{const li=nextLib(used);used.add(li);return{...structuredClone(LIB[li]),box:[b.x,b.y,b.w,b.h].map(v=>Math.round(v*1000))}});}
+  const worst=findings.filter(f=>f.severity!=='ok');
+  const summary=!findings.length?'No clear defects in this photo. Try closer, in better light.':worst.length?`${worst.length} item${worst.length>1?'s':''} need attention. Start with ${worst.sort((a,b)=>SEV[b.severity].w-SEV[a.severity].w)[0].label.toLowerCase()}.`:'Everything visible is in good condition.';
+  const r={id:uid(),at:Date.now(),scene:SCENES[Math.floor(Math.random()*SCENES.length)],summary,findings,thumb:img.thumb,jobId:scanJob};
+  showResult(r,img.url,false);buzz(15);
+}
+function score(fs){return Math.max(0,Math.min(10,10-fs.reduce((n,f)=>n+SEV[sev(f.severity)].w,0)))}
+function boxesSVG(fs){return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${fs.map((f,i)=>{if(!Array.isArray(f.box))return'';const [x,y,w,h]=f.box;const c=SEV[sev(f.severity)].c;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}" fill-opacity=".14" stroke="${c}" vector-effect="non-scaling-stroke" style="stroke-width:2.5px"/><circle cx="${x+6}" cy="${y+6}" r="30" fill="${c}"/><text x="${x+6}" y="${y+17}" text-anchor="middle" font-family="Inter Tight,Inter" font-weight="700" font-size="32" fill="${f.severity==='medium'?'#0B0C0E':'#fff'}">${i+1}</text>`}).join('')}</svg>`}
+function showResult(r,imgSrc,saved){
+  const s=score(r.findings),pc=s/10,col=s>=7.5?'var(--g)':s>=5?'var(--y)':'var(--cr)';
+  const total=r.findings.reduce((n,f)=>n+(f.materials||[]).reduce((a,m)=>a+(+m.zar||0),0),0);
+  const hrs=r.findings.reduce((n,f)=>n+(+f.hours||0),0);
+  sc.innerHTML=`<div class="sh"><h2>${esc(r.scene||'Inspection')}</h2>
+  <div class="shot"><img src="${imgSrc}" alt="Inspected photo">${boxesSVG(r.findings)}</div>
+  <div class="card score"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--card2)" stroke-width="3.2"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 97.4" id="rg"/></svg><b>${fmt(s,1)}</b></div><div class="grow"><div class="t1">Condition ${s>=7.5?'good':s>=5?'fair':'poor'}</div><div class="t2" style="white-space:normal">${esc(r.summary||'')}</div>${total?`<div class="t2" style="margin-top:4px;color:var(--ink)">${R(total)} materials · ≈${fmt(hrs,1)} h labour</div>`:''}</div></div>
+  ${r.findings.length?r.findings.map((f,i)=>fCard(f,i)).join(''):'<div class="empty">No defects found in this photo.</div>'}
+  ${saved?'':`<label class="fld" style="margin-top:16px"><span>Save to job</span><select id="rJob" style="background:#fff;box-shadow:var(--sh)"><option value="">No job</option>${S.jobs.map(j=>`<option value="${j.id}" ${j.id===r.jobId?'selected':''}>${esc(j.name)}</option>`).join('')}</select></label>`}
+  <div class="acts">${saved?`<button class="btn ghost" id="rDel" style="color:var(--cr)">${ico('trash',18)}Delete</button>`:`<button class="btn blue" id="rSave">${ico('check',18,2.2)}Save scan</button>`}<button class="btn ghost" id="rShare">${ico('wa',18)}Share</button></div>
+  <button class="btn ghost" id="rAsk" style="margin-top:10px">${ico('chat',18)}Ask the foreman about this</button></div>`;
+  sc.scrollTop=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$('#rg');g&&(g.style.transition='stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)',g.setAttribute('stroke-dasharray',`${97.4*pc} 97.4`))}));
+  sc.querySelectorAll('.fd>button').forEach(b=>b.onclick=()=>{b.parentElement.classList.toggle('open');buzz(6)});
+  const first=sc.querySelector('.fd');first&&first.classList.add('open');
+  sc.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{const f=r.findings[+b.dataset.say];say(`${f.label}. ${f.diagnosis||''} Steps: ${(f.steps||[]).map((s,i)=>`Step ${i+1}. ${s}`).join(' ')} ${f.safety?'Safety: '+f.safety:''}`)});
+  $('#rShare').onclick=()=>shareText(reportText(r));
+  $('#rAsk').onclick=()=>openChat(r.findings[0]?`How do I fix ${r.findings[0].label.toLowerCase()}?`:'');
+  if(saved){$('#rDel').onclick=()=>{S.scans=S.scans.filter(x=>x.id!==r.id);save();closeSheet();RENDER[cur]();toast('Scan deleted')}}
+  else{$('#rSave').onclick=()=>{r.jobId=$('#rJob').value||null;S.scans.unshift(r);S.scans=S.scans.slice(0,30);save();buzz(15);toast(r.jobId?'Saved to '+S.jobs.find(j=>j.id===r.jobId).name:'Scan saved');closeSheet();RENDER[cur]()}}
+}
+function fCard(f,i){const s=sev(f.severity),c=SEV[s].c;const mats=f.materials||[];const tot=mats.reduce((a,m)=>a+(+m.zar||0),0);
+  return `<div class="card fd"><button><span class="n" style="background:${c};color:${s==='medium'?'#0B0C0E':'#fff'}">${i+1}</span><div class="grow"><div class="t1">${esc(f.label)}</div><div class="t2">${esc(f.element||f.category||'')}</div></div><span class="chip s-${s}">${SEV[s].t}</span></button>
+  <div class="body">${f.diagnosis?`<p>${esc(f.diagnosis)}</p>`:''}${f.cause?`<h4>Likely cause</h4><p>${esc(f.cause)}</p>`:''}
+  ${f.action?`<h4>Action</h4><span class="chip s-${s}" style="text-transform:capitalize">${esc(f.action)}</span>`:''}
+  ${(f.steps||[]).length?`<h4>How to fix</h4><ol>${f.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+  ${mats.length?`<h4>Materials (estimate)</h4><table class="mt">${mats.map(m=>`<tr><td>${esc(m.item)}</td><td>${esc(m.qty)}</td><td>${m.zar?R(m.zar):''}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td></td><td>${R(tot)}</td></tr></table>`:''}
+  ${(f.tools||[]).length?`<h4>Tools</h4><div class="tags">${f.tools.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}
+  ${f.hours?`<h4>Labour</h4><p>≈ ${fmt(f.hours,1)} hours</p>`:''}
+  ${f.safety?`<h4>Safety</h4><div class="warnbox">${ico('alert',18)}<span>${esc(f.safety)}</span></div>`:''}
+  ${f.compliance?`<h4>Compliance</h4><p>${esc(f.compliance)}</p>`:''}
+  ${S.settings.voice&&(f.steps||[]).length>1?`<button class="btn ghost sm" data-say="${i}" style="margin-top:16px">${ico('speak',18)}Read aloud</button>`:''}</div></div>`}
+function reportText(r){const job=S.jobs.find(j=>j.id===r.jobId);return `*PLUMB SITE REPORT*\n${job?job.name+' — '+job.addr+'\n':''}${new Date(r.at).toLocaleString('en-ZA')}\nCondition: ${fmt(score(r.findings),1)}/10\n${r.summary||''}\n\n`+r.findings.map((f,i)=>`${i+1}. *${f.label}* [${SEV[sev(f.severity)].t}]\n${f.diagnosis||''}\nFix:${(f.steps||[]).map((s,k)=>`\n  ${k+1}) ${s}`).join('')}\nMaterials: ${(f.materials||[]).map(m=>`${m.item} ${m.qty}${m.zar?' ~'+R(m.zar):''}`).join('; ')||'—'}${f.safety?'\nSafety: '+f.safety:''}`).join('\n\n')}
+function shareText(t){openSheet(`<div class="sh"><h2>Share</h2><p style="color:var(--mute);margin:8px 0 16px">Send it to the crew or the client.</p>
+  <a class="btn" style="background:#1FA855" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${ico('wa',20)}WhatsApp</a>
+  <div class="acts"><button class="btn ghost" id="shC">${ico('copy',18)}Copy</button><button class="btn ghost" id="shN">${ico('share',18)}More</button></div>
+  <pre style="white-space:pre-wrap;font:13px/1.55 Inter;color:var(--mute);background:#fff;box-shadow:var(--sh);padding:16px;border-radius:18px;margin-top:16px;max-height:40vh;overflow:auto;user-select:text">${esc(t)}</pre></div>`);
+  $('#shC').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy blocked here')}};
+  $('#shN').onclick=async()=>{try{await navigator.share({text:t})}catch(e){toast('Sharing not available here')}}}
+function openSaved(id){const r=S.scans.find(s=>s.id===id);if(!r)return;openSheet('',{full:true});showResult(r,r.thumb,true)}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en[-_]ZA/i.test(v.lang))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;speechSynthesis.speak(u)}catch(e){toast('Voice not available here')}}
+
+/* ---------- foreman chat (demo answers) ---------- */
+const SUGG=['How do I fix rising damp?','Paint for new plaster?','Ceiling board sagging','Leaking shower','When do I need a CoC?'];
+const ANS=[
+ [['damp','tide','salt'],'Rising damp, step by step:\n1. Confirm it: a level tide mark, worst at the floor, salts on the plaster.\n2. Lower soil or paving outside to 150 mm below the DPC.\n3. Hack off plaster to 1 m high.\n4. Inject a silicone DPC cream along a mortar course, holes every 120 mm.\n5. Let it dry 4–6 weeks, re-plaster with a salt-resistant render, seal with damp-proof primer.\nBudget about R1 500–R2 500 per 5 m of wall in materials.'],
+ [['new plaster','paint for','primer','paint'],'New plaster:\n1. Let it cure at least 2–4 weeks (longer in winter).\n2. Brush off any white salts dry. Don\'t wash them.\n3. One coat of alkali-resistant plaster primer.\n4. Two coats of good acrylic. Inside, a quality PVA is fine for low-traffic rooms.\nPainting too early is the number one cause of peeling and efflorescence.'],
+ [['ceiling','sag','board'],'Sagging ceiling board:\n1. Check the roof space first: a leak or geyser drip is the usual cause.\n2. If the board is soft or stained through, cut it back to the nearest brandering and replace.\n3. Brandering should be at 400 mm centres for 6.4 mm board; wider spacing sags.\n4. Fix with ceiling nails or screws every 150 mm, tape and skim the joints.\nNever stand on the board itself, only on the timbers.'],
+ [['shower','leak','grout','silicone'],'Leaking shower:\n1. Fill the tray and watch: if it leaks only when running, it\'s the mixer or the grout on the walls.\n2. Rake out cracked grout and old silicone.\n3. Regrout with an epoxy or flexible grout and reseal all corners with sanitary silicone.\n4. If water still shows below, the waterproofing under the tiles has failed; that means stripping and redoing with a membrane system.\nCost to reseal: under R400.'],
+ [['coc','certificate','electric','wiring','plug','db'],'You need a Certificate of Compliance (SANS 10142-1) when:\n• The electrical installation is altered or added to.\n• A property is sold.\n• Insurance asks after a claim.\nOnly a registered electrician can issue it. Crew can chase walls and install conduit before the electrician does the wiring, but no one unregistered works on live or fixed wiring.\nFor geysers and plumbing, a PIRB-registered plumber issues a separate plumbing CoC.'],
+ [['crack'],'Crack check:\n• Under 1 mm: cosmetic. Rake out, flexible filler, repaint.\n• 1–5 mm: fill and monitor. Mark the ends with pencil and date it.\n• 5–15 mm: find the cause (drains, trees, foundations) and get an engineer.\n• Over 15 mm, stepped through bricks, or doors jamming: structural. Stop and call an engineer.'],
+ [['roof','rust','ibr','sheet'],'Rusted IBR roof:\n1. Crawl boards and a harness: no exceptions above 2 m.\n2. Replace sheets that are holed through.\n3. Wire-brush rust spots, apply rust converter, then metal primer.\n4. Swap perished fixings for new screws with EPDM washers.\n5. Two coats of acrylic roof paint.\nA 100 m² roof is roughly R6 000–R9 000 in materials.'],
+ [['geyser'],'Geyser checks:\n• Drip tray with a drain to outside, vacuum breakers, pressure control valve, overflow piped out (SANS 10254).\n• Overflow dripping all the time: the valve is set too high or failing.\n• Rust stains at the base: the tank is nearing the end; budget for a replacement.\nInstalls and replacements need a PIRB-registered plumber and a CoC.'],
+ [['tile'],'Replacing cracked tiles:\n1. Tap with a coin to find hollow tiles.\n2. Rake out grout, break the tile from the centre outwards.\n3. Scrape the old adhesive flat.\n4. Back-butter the new tile and use a notched trowel for full coverage.\n5. Grout after 24 hours.\nHollow tiles mean dot-and-dab fixing or no perimeter movement joint.'],
+ [['door'],'Sticking door:\n1. Check where it binds. Top latch corner: tighten or pack the top hinge.\n2. Swollen at the bottom: plane it, then seal the edge.\n3. Delaminated hollow-core: replace the leaf (813 × 2032 mm standard) and seal all six edges before hanging.']];
+function demoAnswer(q){const ql=q.toLowerCase();const hit=ANS.find(([ks])=>ks.some(k=>ql.includes(k)));return hit?hit[1]:'Good question. On site, start by finding the cause, not just the symptom: water, movement or wear. Take a photo with the scanner and I\'ll break down the fix, materials and cost. If it involves wiring, gas or structure, it needs a registered professional.'}
+function openChat(prefill=''){
+  const draw=()=>S.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')||`<div class="msg a">Hi ${esc((S.user?.name||'').split(' ')[0])}, I'm the foreman. Ask me about the job in front of you: materials, methods, regulations, costs.</div>`;
+  openSheet(`<div class="sh"><div class="row" style="justify-content:space-between"><div class="row" style="gap:10px"><span class="ico-t" style="background:var(--y2)">${HAT(26)}</span><h2>Foreman</h2></div>${S.chat.length?'<button class="chip" id="cClr" style="height:32px">Clear</button>':''}</div><div class="msgs" id="msgs" style="margin-top:12px">${draw()}</div></div>`,{full:true,foot:`<div class="sugg">${SUGG.map(s=>`<button>${esc(s)}</button>`).join('')}</div><form class="cbar" id="cf"><textarea id="cIn" rows="1" placeholder="Ask about this job…">${esc(prefill)}</textarea><button aria-label="Send">${ico('send',20,2)}</button></form>`});
+  const inp=$('#cIn'),box=$('#msgs');const down=()=>sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});down();
+  inp.oninput=()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'};
+  $('.sugg',panel).onclick=e=>{const b=e.target.closest('button');if(b){inp.value=b.textContent;send()}};
+  $('#cClr')&&($('#cClr').onclick=()=>{S.chat=[];save();openChat()});
+  $('#cf').onsubmit=e=>{e.preventDefault();send()};
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  let busy=false;
+  async function send(){const q=inp.value.trim();if(!q||busy)return;busy=true;inp.value='';inp.style.height='auto';
+    S.chat.push({role:'user',content:q});box.insertAdjacentHTML('beforeend',`<div class="msg u">${esc(q)}</div><div class="msg a" id="tp"><span class="typing"><i></i><i></i><i></i></span></div>`);down();
+    const a=demoAnswer(q);await sleep(900+Math.random()*600);
+    const tp=$('#tp');tp.removeAttribute('id');tp.textContent='';const words=a.split(/(\s+)/);let i=0;
+    await new Promise(res=>{const t=setInterval(()=>{tp.textContent+=words.slice(i,i+3).join('');i+=3;if(i%12===0)sc.scrollTop=sc.scrollHeight;if(i>=words.length){clearInterval(t);res()}},28)});
+    S.chat.push({role:'assistant',content:a});S.chat=S.chat.slice(-30);save();down();busy=false}
+}
+
+/* ---------- LIVE SCANNER ---------- */
+const scanEl=$('#scan'),vid=$('#vid'),ov=$('#ov'),ox=ov.getContext('2d');
+const gc=document.createElement('canvas'),gx=gc.getContext('2d',{willReadFrequently:true});
+const L={stream:null,track:null,boxes:[],busy:false,next:0,ref:null,app:{x:0,y:0},paused:false,sel:null,raf:0,lt:0,tick:0,motion:0,steady:true,W:0,H:0,dpr:1,cur:null};
+$('#scClose').innerHTML=ico('x',22,2);$('#scTorch').innerHTML=ico('bolt',20);$('#scGal').innerHTML=ico('image',22);$('#scPause').innerHTML=ico('pause',22,2);
+function pill(t,cls=''){const p=$('#scPill');p.className='pill '+cls;p.lastElementChild.textContent=t}
+async function openScanner(){
+  buzz(10);scanEl.classList.add('on');L.boxes=[];L.sel=null;L.paused=false;L.next=performance.now()+1400;$('#scPause').innerHTML=ico('pause',22,2);$('#scPause').classList.remove('on');trayKey='';renderTray();$('#fb').classList.remove('on');
+  sizeOv();pill('Starting camera');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('nomedia');
+    L.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    vid.srcObject=L.stream;await vid.play().catch(()=>{});
+    L.track=L.stream.getVideoTracks()[0];
+    try{const cp=L.track.getCapabilities?.();$('#scTorch').style.visibility=cp&&cp.torch?'visible':'hidden'}catch(e){}
+    pill('Scanning');cancelAnimationFrame(L.raf);L.lt=0;L.raf=requestAnimationFrame(frame);
+  }catch(e){
+    const framed=window.top!==window.self;
+    $('#fb').innerHTML=`<div style="display:grid;place-items:center"><span class="ico-t" style="width:76px;height:76px;border-radius:24px;background:var(--y2)">${HAT(50)}</span></div><h2>${framed?'Live camera works in the installed app':'Camera not available'}</h2><p>${framed?'This preview blocks live video. Install Plumb on your phone for the live scanner. You can still check a photo here.':e.name==='NotAllowedError'?'Camera permission was blocked. Allow it in your phone settings: Apps → Plumb (or Chrome) → Permissions → Camera.':'Plumb needs a camera and a secure link. You can still check a photo.'}</p><button class="btn blue" id="fbP" style="max-width:300px;margin:0 auto">${ico('camera',20)}Take a photo</button><button class="btn ghost" id="fbG" style="max-width:300px;margin:10px auto 0">${ico('image',20)}Choose from gallery</button>`;
+    $('#fb').classList.add('on');pill('Photo mode','warn');
+    $('#fbP').onclick=()=>$('#fCam').click();$('#fbG').onclick=()=>$('#fGal').click();
+  }
+}
+function closeScanner(){scanEl.classList.remove('on');cancelAnimationFrame(L.raf);L.stream&&L.stream.getTracks().forEach(t=>t.stop());L.stream=null;L.track=null;vid.srcObject=null;L.ref=null;L.boxes=[];setTimeout(()=>ox.clearRect(0,0,ov.width,ov.height),300)}
+$('#scClose').onclick=()=>{closeScanner();scanJob=null;RENDER[cur]()};
+$('#scGal').onclick=()=>$('#fGal').click();
+$('#scPause').onclick=()=>{L.paused=!L.paused;$('#scPause').innerHTML=ico(L.paused?'play':'pause',22,2);$('#scPause').classList.toggle('on',L.paused);pill(L.paused?'Paused':'Scanning',L.paused?'warn':'');buzz(8);if(L.paused)vid.pause();else{vid.play();L.ref=null}};
+$('#scTorch').onclick=async e=>{const b=e.currentTarget;const on=!b.classList.contains('on');try{await L.track.applyConstraints({advanced:[{torch:on}]});b.classList.toggle('on',on)}catch(err){toast('Torch not supported')}};
+$('#scShut').onclick=async()=>{if(!L.stream){$('#fCam').click();return}
+  buzz(20);const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  const r=vrect();if(!r)return;const c=document.createElement('canvas');const k=Math.min(1,1600/Math.max(r.sw,r.sh));c.width=Math.round(r.sw*k);c.height=Math.round(r.sh*k);c.getContext('2d').drawImage(vid,r.sx,r.sy,r.sw,r.sh,0,0,c.width,c.height);
+  const live=L.boxes.filter(b=>b.ta>0).sort((a,b)=>(L.sel===b?-1:L.sel===a?1:SEV[b.severity].w-SEV[a.severity].w));
+  const preset=live.map(b=>({...structuredClone(LIB[b.lib]),box:[b.c.x,b.c.y,b.c.w,b.c.h].map(v=>Math.round(Math.max(0,v)*1000))}));
+  L.paused=true;vid.pause();$('#scPause').innerHTML=ico('play',22,2);$('#scPause').classList.add('on');pill('Paused','warn');
+  c.toBlob(b=>b&&analyse(b,{preset}),'image/jpeg',.88);
+};
+function sizeOv(){const r=scanEl.getBoundingClientRect();L.dpr=Math.min(2,devicePixelRatio||1);L.W=r.width||innerWidth;L.H=r.height||innerHeight;ov.width=Math.round(L.W*L.dpr);ov.height=Math.round(L.H*L.dpr);ox.setTransform(L.dpr,0,0,L.dpr,0,0)}
+addEventListener('resize',()=>{if(scanEl.classList.contains('on'))sizeOv()});
+function vrect(){const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return null;const s=Math.max(L.W/vw,L.H/vh);const sw=L.W/s,sh=L.H/s;return{sx:(vw-sw)/2,sy:(vh-sh)/2,sw,sh}}
+
+/* motion tracking: tiny grayscale block-match keeps highlights glued to the wall as you pan */
+function track(){
+  const r=vrect();if(!r)return;const W=40,H=Math.max(24,Math.round(40*r.sh/r.sw));
+  if(gc.width!==W||gc.height!==H){gc.width=W;gc.height=H;L.ref=null}
+  gx.drawImage(vid,r.sx,r.sy,r.sw,r.sh,0,0,W,H);const d=gx.getImageData(0,0,W,H).data;const g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  L.cur={g,W,H};
+  if(!L.ref){L.ref=g;L.app={x:0,y:0};return}
+  const p=L.ref,Rr=4;let best=1e9,bx=0,by=0;
+  for(let dy=-Rr;dy<=Rr;dy++)for(let dx=-Rr;dx<=Rr;dx++){let s=0,n=0;for(let y=Rr;y<H-Rr;y+=2){const o=y*W,o2=(y+dy)*W+dx;for(let x=Rr;x<W-Rr;x+=2){s+=Math.abs(g[o2+x]-p[o+x]);n++}}s/=n;if(s<best){best=s;bx=dx;by=dy}}
+  L.motion=L.motion*.7+best*.3;const edge=Math.abs(bx)===Rr||Math.abs(by)===Rr;
+  L.steady=L.motion<22&&!edge;
+  const ddx=(bx-L.app.x)/W,ddy=(by-L.app.y)/H;
+  if(!edge&&(ddx||ddy)){for(const b of L.boxes){b.t.x+=ddx;b.t.y+=ddy;b.c.x+=ddx;b.c.y+=ddy}}
+  L.app={x:bx,y:by};
+  if(Math.abs(bx)>=2||Math.abs(by)>=2||edge||best>30){L.ref=g;L.app={x:0,y:0}}
+}
+async function liveAnalyse(){
+  L.busy=true;pill('Analysing','busy');
+  await sleep(1100);
+  if(L.cur&&!L.paused){
+    const boxes=L.steady?salient(L.cur,{n:3,top:.14,bot:.68}):[];
+    if(L.steady)applyLive(boxes);
+    const n=L.boxes.filter(b=>b.ta>0&&b.severity!=='ok').length;
+    pill(!L.steady?'Hold steady':n?`${n} issue${n>1?'s':''} found`:'Nothing flagged',!L.steady?'warn':'');
+  }
+  L.busy=false;L.next=performance.now()+(L.boxes.length?3600:2200);
+}
+function iou(a,b){const x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y),x2=Math.min(a.x+a.w,b.x+b.w),y2=Math.min(a.y+a.h,b.y+b.h);const i=Math.max(0,x2-x1)*Math.max(0,y2-y1);return i/((a.w*a.h)+(b.w*b.h)-i||1)}
+function applyLive(found){
+  const seen=new Set();
+  for(const t of found){
+    let m=L.boxes.filter(b=>!seen.has(b)&&b.ta>0).map(b=>[b,iou(b.t,t)]).sort((a,b)=>b[1]-a[1])[0];
+    if(m&&m[1]>.15){const b=m[0];b.t={x:b.t.x*.6+t.x*.4,y:b.t.y*.6+t.y*.4,w:b.t.w*.6+t.w*.4,h:b.t.h*.6+t.h*.4};b.miss=0;seen.add(b)}
+    else if(L.boxes.filter(b=>b.ta>0).length<3){const used=new Set(L.boxes.filter(b=>b.ta>0).map(b=>b.lib));const li=nextLib(used);const d=LIB[li];
+      const b={id:uid(),lib:li,label:d.label,severity:d.severity,note:d.note,category:d.category,t:{...t},c:{x:t.x+t.w*.08,y:t.y+t.h*.08,w:t.w*.84,h:t.h*.84},a:0,ta:1,miss:0,born:performance.now()};
+      L.boxes.push(b);seen.add(b);if(d.severity==='critical'||d.severity==='high')buzz([12,60,12]);else buzz(8)}
+  }
+  for(const b of L.boxes)if(!seen.has(b)&&++b.miss>=3)b.ta=0;
+  renderTray();
+}
+let trayKey='';
+function renderTray(){
+  const live=L.boxes.filter(b=>b.ta>0).sort((a,b)=>SEV[b.severity].w-SEV[a.severity].w);
+  const key=live.map(b=>b.id+(L.sel===b)).join('|');if(key===trayKey)return;trayKey=key;
+  $('#tray').innerHTML=live.map(b=>`<div class="fc ${L.sel===b?'sel':''}" data-b="${b.id}"><span class="sv" style="background:${SEV[b.severity].c}"></span><div class="grow"><div class="t1">${esc(b.label)}</div><div class="t2">${esc(b.note)}</div></div><button class="go" data-fix="${b.id}" aria-label="Full report">${ico('chev',20,2.2)}</button></div>`).join('');
+  $('#hint').style.opacity=live.length?0:1;
+}
+$('#tray').onclick=e=>{const fx=e.target.closest('[data-fix]');const card=e.target.closest('[data-b]');if(!card)return;const b=L.boxes.find(x=>x.id===card.dataset.b);if(!b)return;
+  if(fx){L.sel=b;$('#scShut').click();return}L.sel=L.sel===b?null:b;buzz(6);trayKey='';renderTray()};
+ov.addEventListener('pointerup',e=>{const r=ov.getBoundingClientRect();const x=(e.clientX-r.left)/L.W,y=(e.clientY-r.top)/L.H;
+  const hit=L.boxes.filter(b=>b.ta>0&&x>=b.c.x&&x<=b.c.x+b.c.w&&y>=b.c.y&&y<=b.c.y+b.c.h).sort((a,b)=>a.c.w*a.c.h-b.c.w*b.c.h)[0];
+  L.sel=hit&&L.sel!==hit?hit:null;buzz(6);trayKey='';renderTray();if(hit){const el=$(`#tray [data-b="${hit.id}"]`);el&&el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}});
+function frame(ts){
+  L.raf=requestAnimationFrame(frame);const dt=L.lt?Math.min(.05,(ts-L.lt)/1000):.016;L.lt=ts;
+  if(vid.readyState>=2&&!L.paused){if((L.tick=(L.tick+1)%2)===0)track();if(!L.busy&&ts>=L.next&&!sheet.classList.contains('open'))liveAnalyse()}
+  draw(dt,ts);
+}
+function rr(x,y,w,h,r){ox.beginPath();if(ox.roundRect)ox.roundRect(x,y,w,h,r);else ox.rect(x,y,w,h)}
+function draw(dt,ts){
+  const W=L.W,H=L.H;ox.clearRect(0,0,W,H);const k=1-Math.exp(-dt*9),ka=1-Math.exp(-dt*7);
+  if(L.busy&&!L.paused){const y=((ts/1700)%1)*H;const g=ox.createLinearGradient(0,y-100,0,y);g.addColorStop(0,'rgba(255,194,26,0)');g.addColorStop(1,'rgba(255,194,26,.2)');ox.fillStyle=g;ox.fillRect(0,y-100,W,100);ox.fillStyle='rgba(255,210,80,.95)';ox.fillRect(0,y-1,W,2)}
+  const live=L.boxes.filter(b=>b.ta>0||b.a>.01);
+  if(!live.length&&!L.paused){const s=Math.min(W,H)*.3,cx=W/2,cy=H/2-30,p=.5+.5*Math.sin(ts/500),l=24;ox.strokeStyle=`rgba(255,255,255,${.55+.3*p})`;ox.lineWidth=2.5;ox.lineCap='round';
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const x=cx+a*s,y=cy+b*s*.9;ox.beginPath();ox.moveTo(x,y-b*l);ox.lineTo(x,y);ox.lineTo(x-a*l,y);ox.stroke()});
+    ox.fillStyle='rgba(255,194,26,.95)';ox.beginPath();ox.arc(cx,cy,3.5,0,7);ox.fill()}
+  ox.font='600 12.5px Inter, sans-serif';ox.textBaseline='middle';const placed=[];
+  for(const b of live){
+    for(const q of ['x','y','w','h'])b.c[q]+=(b.t[q]-b.c[q])*k;
+    const target=b.ta*(L.steady?1:.4)*(L.sel&&L.sel!==b?.35:1);b.a+=(target-b.a)*ka;
+    const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H,a=b.a;if(a<.01)continue;
+    const pop=Math.min(1,(performance.now()-b.born)/450),sc_=1+.06*(1-pop)*(1-pop);
+    ox.save();ox.globalAlpha=a;ox.translate(x+w/2,y+h/2);ox.scale(sc_,sc_);ox.translate(-(x+w/2),-(y+h/2));
+    ox.fillStyle=col+'24';rr(x,y,w,h,12);ox.fill();
+    ox.strokeStyle=col+'70';ox.lineWidth=1;rr(x,y,w,h,12);ox.stroke();
+    const l=Math.min(26,w*.3,h*.3);ox.strokeStyle=col;ox.lineWidth=L.sel===b?4:3;ox.lineCap='round';ox.lineJoin='round';
+    [[x,y,1,1],[x+w,y,-1,1],[x+w,y+h,-1,-1],[x,y+h,1,-1]].forEach(([px,py,sx,sy])=>{ox.beginPath();ox.moveTo(px,py+sy*l);ox.lineTo(px,py);ox.lineTo(px+sx*l,py);ox.stroke()});
+    const txt=b.label,tw=ox.measureText(txt).width+32,lx0=Math.max(8,Math.min(W-tw-8,x));let lx=lx0,ly=y-32>78?y-32:Math.max(78,y+8);for(const [cx,cy] of [[lx0,ly],[lx0,y+8],[lx0,y+h-34],[Math.max(8,Math.min(W-tw-8,x+w-tw)),y+h+6]]){if(cy<78)continue;if(!placed.some(p=>cx<p[0]+p[2]+6&&cx+tw+6>p[0]&&cy<p[1]+32&&cy+32>p[1])){lx=cx;ly=cy;break}}placed.push([lx,ly,tw]);
+    ox.fillStyle='#fff';rr(lx,ly,tw,26,13);ox.fill();
+    ox.fillStyle=col;ox.beginPath();ox.arc(lx+13,ly+13,3.6+.8*Math.sin(ts/260),0,7);ox.fill();
+    ox.fillStyle='#0B0C0E';ox.fillText(txt,lx+22,ly+13.5);
+    ox.restore();
+  }
+  const before=L.boxes.length;L.boxes=L.boxes.filter(b=>!(b.ta===0&&b.a<.02));if(L.boxes.length!==before)renderTray();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&L.stream){L.paused=true;vid.pause();$('#scPause').innerHTML=ico('play',22,2);$('#scPause').classList.add('on');pill('Paused','warn')}});
+
+/* ---------- boot ---------- */
+setTimeout(()=>{$('#splash').classList.add('out');showAuth()},1600);
+}
+</script>
+</body>
+</html>
