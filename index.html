@@ -241,6 +241,7 @@ nav.tabs .sc em{font-style:normal;margin-top:36px}
   <canvas id="ov"></canvas>
   <div class="fb" id="fb"></div>
   <button id="scBan" hidden></button>
+  <div id="scCtx"></div>
   <div id="flash"></div>
   <div class="top">
     <button class="cb" id="scClose" aria-label="Close scanner"></button>
@@ -251,6 +252,7 @@ nav.tabs .sc em{font-style:normal;margin-top:36px}
     <button id="scAsk" aria-label="Ask Mandla about what the camera sees"></button>
     <div class="tray" id="tray"></div>
     <div class="hint" id="hint">Point at a wall, roof, door or fitting</div>
+    <div class="modes" id="scModes"><button data-m="scan" class="on">Scan</button><button data-m="room">360° room</button><button data-m="measure">Measure</button></div>
     <div class="ctrl">
       <button class="cb" id="scGal" aria-label="Pick a photo"></button>
       <button class="shut" id="scShut" aria-label="Capture full report"><i></i></button>
@@ -435,11 +437,79 @@ nav.tabs .sc em{font-style:normal;margin-top:36px}
 .sprow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
 .sprow span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sprow b{white-space:nowrap}
 .steps .i{color:var(--g)}
+
+/* v1.5: consistent forms */
+.fld{margin-bottom:14px}
+.fld>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:18px;line-height:18px;margin:0 0 7px 4px!important}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select{height:52px}
+.unit{position:relative}.unit em{position:absolute;right:14px;top:auto!important;bottom:26px!important;transform:translateY(50%);font-style:normal;font-size:13px;color:var(--mute);pointer-events:none}
+.unit em.pre{left:15px;right:auto;font-weight:600;color:var(--ink)}
+.unit input.rp{padding-left:32px;padding-right:15px}
+.grid2{align-items:end}
+.fh{display:flex;align-items:center;min-height:36px;margin:0 44px 18px 0}.fh h2{font-size:24px}
+.hd{display:flex;align-items:center;gap:12px;margin:0 44px 18px 0}.hd h2{font-size:24px;line-height:1.15}.hd .t2{white-space:normal;margin-top:4px}.hd>.btn{flex:none}
+.sheet .grab{position:relative;min-height:44px;padding:10px 0 6px;align-content:start}
+.xbtn{position:absolute;right:12px;top:8px;width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--ink);z-index:2}
+.xbtn:active{transform:scale(.9)}
+.sugg button.on{background:var(--ink);color:#fff}
+.sec{min-height:28px}
+.sh .sec h2{font-size:17px}
+.rulec textarea{min-height:104px}
+/* scanner */
+.modes{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
+.modes button{height:34px;padding:0 15px;border-radius:99px;font-size:13px;font-weight:600;color:rgba(255,255,255,.8);background:rgba(255,255,255,.12);transition:background .2s,color .2s}
+.modes button.on{background:#fff;color:var(--ink)}
+#scCtx{position:absolute;left:0;right:0;top:calc(var(--sat) + 64px);z-index:3;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 14px;pointer-events:none}
+#scCtx span{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;height:30px;padding:0 12px;font-size:12.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.18);animation:rise .4s var(--ease)}
+#scCtx i{width:8px;height:8px;border-radius:50%}
+#scBan:not([hidden])~#scCtx{top:calc(var(--sat) + 124px)}
+.pano{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px;scrollbar-width:none}
+.pano::-webkit-scrollbar{display:none}
+.pv{position:relative;flex:0 0 42%;scroll-snap-align:start;border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:#111}
+.pv img{width:100%;height:100%;object-fit:cover}
+.pv span{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:600}
+.pv i{position:absolute;right:8px;top:8px;min-width:24px;height:24px;border-radius:12px;background:var(--hi);color:#fff;font:600 12px Inter;font-style:normal;display:grid;place-items:center;padding:0 6px}
+.pv i .spin{width:14px;height:14px;border-width:2px;border-color:rgba(255,255,255,.4);border-top-color:#fff}
+.sv2{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.mopt{display:flex;align-items:center;gap:14px;width:100%;padding:16px;text-align:left;margin-bottom:10px}
+.mopt:disabled{opacity:.55}
+/* AR overlay */
+#arUI{position:fixed;inset:0;z-index:200;color:#fff;background:transparent}
+#arUI[hidden]{display:none}
+#arCv{position:absolute;inset:0;width:100%;height:100%}
+.artop{position:absolute;left:0;right:0;top:0;padding:calc(var(--sat) + 12px) 14px 30px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.artop .pill{margin:0 auto;background:rgba(0,0,0,.45)}
+.arbot{position:absolute;left:0;right:0;bottom:0;padding:30px 18px calc(var(--sab) + 18px);background:linear-gradient(transparent,rgba(0,0,0,.55));display:flex;flex-direction:column;gap:14px}
+.artot{display:flex;justify-content:center}.artot div{background:#fff;color:var(--ink);border-radius:20px;padding:10px 20px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.artot b{display:block;font:600 28px/1.1 "Inter Tight";letter-spacing:-.02em}.artot span{font-size:12px;color:var(--mute)}
+.arctl{display:flex;justify-content:space-between;align-items:center;padding:0 20px}
+.arplus{width:78px;height:78px;border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,255,255,.3)}
+.arplus:active{transform:scale(.92)}
+/* photo measure */
+.pmw{display:grid;place-items:center;background:#111;border-radius:18px;overflow:hidden;touch-action:none}
+.pmw canvas{display:block;touch-action:none}
+/* insurance */
+.rulec{padding:12px;margin-bottom:10px}
+.rulec .row{gap:8px;margin-bottom:8px}.rulec input{flex:1}
+.cs-new{background:var(--b2);color:var(--b)}.cs-assessed{background:var(--y2);color:#A87A00}.cs-submitted{background:#EEF0FF;color:#5B4BDB}.cs-approved{background:var(--g2);color:var(--g)}.cs-repaired{background:var(--g2);color:var(--g)}.cs-closed{background:var(--card2);color:var(--mute)}
+.kv.tot{background:var(--bg);border-radius:14px}.kv.tot b{font-size:16px}
+.ba{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#111;user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bab{position:absolute;inset:0}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;padding:0}
+.bah{position:absolute;top:0;bottom:0;width:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 8px rgba(0,0,0,.4);pointer-events:none}
+.bah::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.bal,.bar2{position:absolute;top:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;pointer-events:none}
+.bal{left:10px}.bar2{right:10px}
+/* chat voice */
+.ib.vt.on{background:var(--g2);color:var(--g)}
+.cbar .snd.rec{background:var(--cr);animation:pl 1.4s infinite}
 #toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--sab) + 20px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease);z-index:120;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
-<div class="sheet" id="sheet"><div class="scrim"></div><div class="panel"><div class="grab"><i></i></div><div class="sc"></div></div></div>
-<div class="sheet s2" id="sheet2"><div class="scrim"></div><div class="panel"><div class="grab"><i></i></div><div class="sc"></div></div></div>
+<div class="sheet" id="sheet"><div class="scrim"></div><div class="panel"><div class="grab"><i></i><button class="xbtn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sc"></div></div></div>
+<div class="sheet s2" id="sheet2"><div class="scrim"></div><div class="panel"><div class="grab"><i></i><button class="xbtn" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sc"></div></div></div>
+<div id="arUI" hidden></div>
 <div id="toast"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" hidden>
@@ -481,9 +551,24 @@ const SAMPLE_JOBS=[
  {id:'j3',name:'Ridge Road offices',client:'Umhlanga Props',phone:'',addr:'Umhlanga, Durban',type:'Ceilings and lighting',start:'2027-01-12',due:'2027-01-22',budget:120000,status:'quote',crew:['Thabo','Sipho'],notes:'',sample:true}];
 const SAMPLE_CREW=[{id:'c1',name:'Sipho',trade:'Builder',rate:450},{id:'c2',name:'Johan',trade:'Painter',rate:400},{id:'c3',name:'Ayanda',trade:'Plumber',rate:550},{id:'c4',name:'Thabo',trade:'General hand',rate:300}];
 const SAMPLE_TOOLS=[{id:'t1',name:'Hammer drill (SDS)',holder:'',status:'store'},{id:'t2',name:'Angle grinder 230 mm',holder:'Sipho',status:'out'},{id:'t3',name:'Extension ladder 6 m',holder:'',status:'store'},{id:'t4',name:'Laser level',holder:'Johan',status:'out'},{id:'t5',name:'Concrete mixer',holder:'',status:'store'}];
-const DEF={user:null,scans:[],jobs:SAMPLE_JOBS,checks:{},calc:{},chat:[],diary:[],orders:[],crew:SAMPLE_CREW,att:{},tools:SAMPLE_TOOLS,wx:null,settings:{voice:true,interval:2,accurate:false},ai:{provider:'gemini',key:'',fast:'',smart:'',nt:{},ms:0},wxLoc:null};
+const SAMPLE_INS=[
+ {id:'i1',name:'Demo Insurer A (sample)',excess:2500,assessorOver:15000,color:'#2F5BFF',sample:true,rules:[
+  ['Walls & paint','Repair only the damaged area: fill, sand down, prime and repaint the affected wall from corner to corner. A full-room repaint only if the colour cannot be matched.'],
+  ['Plug points & switches','Damaged wall plug points: remove the cover plate, make good the wall, sand down and paint over the surrounding area, then refit or replace the plate like-for-like. Any wiring work must be done by a registered electrician with a CoC.'],
+  ['Like-for-like','Replace with items of the same type and quality. Upgrades (betterment) are paid by the client.'],
+  ['Wear and tear','Not covered: rust, rot, gradual damp, perished sealant, settlement cracks and lack of maintenance.'],
+  ['Geysers','Burst geyser covered with resultant water damage. Replacement must comply with SANS 10254, with drip tray and vacuum breakers, and a plumbing CoC.'],
+  ['Storm & hail','Roof and gutter damage from a specific storm is covered. Long-term leaks and poorly maintained roofs are excluded.'],
+  ['Evidence','Before and after photos of every item, an itemised quote, and assessor approval for claims above R15 000.']]},
+ {id:'i2',name:'Demo Bank Home Cover (sample)',excess:5000,assessorOver:10000,color:'#12B76A',sample:true,rules:[
+  ['Walls & paint','Patch, sand and paint the damaged panel only. Two coats, matching the existing colour and sheen.'],
+  ['Doors & windows','Repair before replacing. Replace only if repair costs more than 60% of a new unit. Like-for-like hardware.'],
+  ['Water damage','Sudden and accidental water damage is covered. Leaks older than 30 days are treated as maintenance and excluded.'],
+  ['Power surge','Lightning and power-surge damage covered with an electrician’s report confirming the cause.'],
+  ['Quotes','Two itemised quotes required. Labour capped at R450 per hour.']]}];
+const DEF={user:null,scans:[],jobs:SAMPLE_JOBS,checks:{},calc:{},chat:[],diary:[],orders:[],crew:SAMPLE_CREW,att:{},tools:SAMPLE_TOOLS,wx:null,insurers:SAMPLE_INS,claims:[],measures:[],settings:{voice:true,interval:2,accurate:false,voiceMode:'ai',speak:false},ai:{provider:'gemini',key:'',fast:'',smart:'',nt:{},ms:0},wxLoc:null};
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
-S=Object.assign(structuredClone(DEF),S);S.settings=Object.assign({},DEF.settings,S.settings);S.ai=Object.assign({},DEF.ai,S.ai);S.ai.nt=S.ai.nt||{};if(S.settings.interval>3)S.settings.interval=2;
+S=Object.assign(structuredClone(DEF),S);S.settings=Object.assign({},DEF.settings,S.settings);S.ai=Object.assign({},DEF.ai,S.ai);S.ai.nt=S.ai.nt||{};if(!Array.isArray(S.insurers))S.insurers=structuredClone(SAMPLE_INS);S.claims=S.claims||[];S.measures=S.measures||[];if(S.settings.interval>3)S.settings.interval=2;
 S.jobs.forEach(j=>{j.crew=j.crew||[];j.status=j.status||'live'});
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){S.scans=S.scans.slice(0,6);S.diary.forEach(d=>d.photos=(d.photos||[]).slice(0,1));try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){toast('Phone storage is full. Delete some scans.')}}}
 
@@ -495,7 +580,7 @@ const GEM_SMART=['gemini-3.5-flash','gemini-3.8-flash','gemini-3.6-flash','gemin
 class AIErr extends Error{constructor(m,status,code){super(m);this.status=status;this.code=code}}
 function texts(o,acc=[]){if(!o||typeof o!=='object')return acc;if(Array.isArray(o)){o.forEach(x=>texts(x,acc));return acc}if(o.thought)return acc;if(typeof o.text==='string'&&(!o.type||/text/.test(o.type)))acc.push(o.text);for(const k in o)if(k!=='text')texts(o[k],acc);return acc}
 function gemBody(model,o){
-  const parts=[{text:o.prompt}];if(o.image64)parts.push({inline_data:{mime_type:'image/jpeg',data:o.image64}});
+  const parts=[{text:o.prompt}];for(const im of (o.images||(o.image64?[o.image64]:[])))parts.push({inline_data:{mime_type:'image/jpeg',data:im}});
   const contents=[...(o.history||[]).map(h=>({role:h.role==='assistant'?'model':'user',parts:[{text:h.content}]})),{role:'user',parts}];
   const gc={temperature:o.json?.2:.6,maxOutputTokens:o.max||2048};
   if(o.json)gc.responseMimeType='application/json';
@@ -538,7 +623,7 @@ async function gemini(o){
   throw last||new AIErr('No AI model available on this key');
 }
 async function claude(o){
-  const content=[];if(o.image64)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:o.image64}});content.push({type:'text',text:o.prompt});
+  const content=[];for(const im of (o.images||(o.image64?[o.image64]:[])))content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:im}});content.push({type:'text',text:o.prompt});
   const messages=[...(o.history||[]).map(h=>({role:h.role,content:h.content})),{role:'user',content}];
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-api-key':S.ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:o.smart?'claude-sonnet-5-5':'claude-haiku-5-5',max_tokens:o.max||2048,system:o.system||undefined,messages})});
   const j=await r.json().catch(()=>({}));
@@ -549,7 +634,7 @@ const GROQ='https://api.groq.com/openai/v1/chat/completions';
 const GROQ_M=['qwen/qwen3.8-27b','qwen/qwen3.6-27b','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'];
 const unthink=t=>String(t).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim();
 async function groqPost(model,o,stream,onText){
-  const content=o.image64?[{type:'text',text:o.prompt},{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+o.image64}}]:o.prompt;
+  const ims=o.images||(o.image64?[o.image64]:[]);const content=ims.length?[{type:'text',text:o.prompt},...ims.map(im=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+im}}))]:o.prompt;
   const messages=[...(o.system?[{role:'system',content:o.system}]:[]),...(o.history||[]).map(h=>({role:h.role,content:h.content})),{role:'user',content}];
   const body={model,messages,max_tokens:o.max||1024,temperature:o.json?.2:.6};
   if(o.json)body.response_format={type:'json_object'};if(stream)body.stream=true;
@@ -599,7 +684,7 @@ const LIVE_P=`Identify what is visible in this phone-camera frame (a building si
 {"items":[{"label":"what it is, 2-4 words, specific","kind":"element|defect|object","material":"main material, or empty","condition":"good|fair|poor|unsafe|n/a","severity":"low|medium|high|critical (defects only, else empty)","note":"max 10 words: condition or what to do","box_2d":[ymin,xmin,ymax,xmax]}]}
 Labels must be specific: "Plastered brick wall", "Face brick wall", "Hollow-core door", "Door hinge", "Double plug socket", "Light switch", "Aluminium sliding window", "Gypsum ceiling", "Ceramic floor tiles", "IBR roof sheeting", "Kitchen mixer tap", "Shoe", "Office chair".
 element = part of a building or its services. defect = any visible problem, even small (hairline crack, damp stain, rust spot, flaking paint, mould, gap, broken pane, leak, exposed wire, rot, missing screw); give each its own tight box and a severity. object = anything else; label it plainly, condition "n/a".
-box_2d is normalised 0-1000 to this image and tight around the item. Up to 6 items: defects first, then building elements, then objects. Only include what you can actually see.`;
+box_2d is normalised 0-1000 to this image and tight around the item. At most 5 items: every visible defect first (tight box on the damage itself), then the most important fittings and elements; large surfaces (wall, floor, ceiling) as one item each. Skip clutter and minor objects. Only include what you can actually see.`;
 const DEEP_P=f=>`Inspect this photo like an experienced South African contractor on a site visit. Look closely across the whole image, including small details.${f?` The crew member is asking about "${f.label}" at box_2d ${JSON.stringify(f.box_2d)}: put it first and be thorough about it.`:''}
 Return JSON only:
 {"scene":"max 6 words","summary":"1-2 sentences: what this is, overall condition and the priority","buy":"one sentence: where to buy these materials cheapest in SA and why","items":[{"label":"2-4 words","kind":"element|defect|object","what":"one sentence: what it is and how it is typically built or specified in SA","material":"","condition":"good|fair|poor|unsafe|n/a","severity":"ok|low|medium|high|critical","box_2d":[ymin,xmin,ymax,xmax],"diagnosis":"what you see and why it matters","cause":"likely root cause, or empty","action":"none|monitor|repair|replace|repaint|specialist","steps":["max 6 short steps; empty if no action"],"materials":[{"item":"SA product name with size","qty":"e.g. 5 L","zar":0,"shop":"usually cheapest SA retailer for it"}],"tools":[],"hours":0,"safety":"short, or empty","compliance":"relevant SANS / CoC / Construction Regulations / NHBRC note, or empty"}]}
@@ -634,11 +719,11 @@ function mkSheet(el){
   const panel=$('.panel',el),sc=$('.sc',el);let onClose=null;
   const api={el,panel,sc,
     open(html,{full=false,foot='',close}={}){el.classList.toggle('full',full);sc.innerHTML=html;sc.scrollTop=0;$('.ft',panel)?.remove();if(foot){const f=document.createElement('div');f.className='ft';f.innerHTML=foot;panel.appendChild(f)}onClose=close||null;panel.style.transform='';requestAnimationFrame(()=>el.classList.add('open'));updFab()},
-    close(silent){el.classList.remove('open');try{speechSynthesis.cancel()}catch(e){};const c=onClose;onClose=null;if(!silent&&c)c();setTimeout(updFab,50)},
+    close(silent){el.classList.remove('open');try{stopVoice()}catch(e){};try{speechSynthesis.cancel()}catch(e){};const c=onClose;onClose=null;if(!silent&&c)c();setTimeout(updFab,50)},
     isOpen:()=>el.classList.contains('open')};
-  $('.scrim',el).onclick=()=>api.close();
+  $('.scrim',el).onclick=()=>api.close();$('.xbtn',el).onclick=()=>api.close();
   let y0=null,dy=0;const g=$('.grab',el);
-  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;panel.style.transition='none';g.setPointerCapture(e.pointerId)});
+  g.addEventListener('pointerdown',e=>{if(e.target.closest('.xbtn'))return;y0=e.clientY;dy=0;panel.style.transition='none';g.setPointerCapture(e.pointerId)});
   g.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);panel.style.transform=`translateY(${dy}px)`});
   const end=()=>{if(y0==null)return;y0=null;panel.style.transition='';panel.style.transform='';if(dy>110)api.close()};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
@@ -816,13 +901,13 @@ function rHome(){
   ${aiBar(2)}${installCard(2)}
   <button class="card fmc rise" style="--i:3" id="hFm">${AV(62)}<div class="grow"><div class="bub">Howzit ${esc(u.name.split(' ')[0])}! I'm ${BOT}, your site chatbot. Ask me anything, or send me a photo.</div><div class="t2" style="margin-top:6px">${BOT} · AI chatbot · SANS 10400, NHBRC, CoCs, costs</div></div></button>
   ${wxMini(4)}
-  <div class="qa rise" style="--i:5"><button data-q="photo"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('image')}</span>Photo check</button><button data-q="diary"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('note')}</span>Site diary</button><button data-q="orders"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('cart')}</span>Orders</button><button data-q="crew"><span class="ico-t" style="background:var(--g2);color:var(--g)">${ico('users')}</span>Crew</button></div>
+  <div class="qa rise" style="--i:5"><button data-q="room"><span class="ico-t c-y">${ico('r360')}</span>360° scan</button><button data-q="measure"><span class="ico-t c-b">${ico('ruler')}</span>Measure</button><button data-q="claims"><span class="ico-t c-g">${ico('claim')}</span>Claims</button><button data-q="photo"><span class="ico-t c-b">${ico('image')}</span>Photo check</button></div>
   <div class="sec rise" style="--i:6"><h2>Today</h2></div>
   <div class="stats rise" style="--i:7"><div class="card stat"><b>${openIssues()}</b><span>Open issues</span></div><div class="card stat"><b>${Object.values(S.att[today()]||{}).filter(a=>a.in).length}<small style="font-size:15px;color:var(--mute)">/${S.crew.length}</small></b><span>Crew on site</span></div><div class="card stat"><b>${done}<small style="font-size:15px;color:var(--mute)">/${SAFETY.length}</small></b><span>Safety checks</span></div></div>
   <div class="sec rise" style="--i:8"><h2>Recent scans</h2>${S.scans.length?'<button id="hAll">See all</button>':''}</div>
   <div class="card list rise" style="--i:9">${S.scans.length?S.scans.slice(0,4).map(scanRow).join(''):`<div class="empty">No scans yet. Tap the yellow button to scan your first wall, roof or fitting.</div>`}</div>`;
   $('#hScan').onclick=openScanner;$('#hFm').onclick=()=>openChat();$('#hMe').onclick=()=>go('me');$('#hWx').onclick=openWeather;bindCommon();
-  v.querySelector('.qa').onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(q==='photo')pickPhoto();if(q==='diary')openDiary();if(q==='orders')openOrders();if(q==='crew')openCrew()};
+  v.querySelector('.qa').onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(q==='photo')pickPhoto();if(q==='room')openScanner().then(()=>setTimeout(startRoom,400));if(q==='measure')openMeasure();if(q==='claims')openClaims()};
   $('#hAll')&&($('#hAll').onclick=allScans);
   v.querySelectorAll('[data-scan]').forEach(b=>b.onclick=()=>openSaved(b.dataset.scan));
 }
@@ -844,13 +929,13 @@ function rJobs(){
 }
 function jobForm(j){
   const st={start:j?.start||'',due:j?.due||'',status:j?.status||'quote',crew:[...(j?.crew||[])]};
-  openSheet(`<form class="sh" id="jf" novalidate><h2>${j?'Edit job':'New job'}</h2><div style="height:16px"></div>
+  openSheet(`<form class="sh" id="jf" novalidate>${fhead(j?'Edit job':'New job')}
   <label class="fld"><span>Job name *</span><input name="name" value="${esc(j?.name)}" placeholder="e.g. Naidoo house"></label>
   <div class="grid2"><label class="fld"><span>Client</span><input name="client" value="${esc(j?.client)}" placeholder="Client name"></label><label class="fld"><span>Client phone</span><input name="phone" type="tel" inputmode="tel" value="${esc(j?.phone)}" placeholder="082 000 0000"></label></div>
   <label class="fld"><span>Site address</span><input name="addr" value="${esc(j?.addr)}" placeholder="Street, suburb, town"></label>
   <label class="fld"><span>Scope of work</span><textarea name="type" rows="2" placeholder="e.g. Roof repairs and full exterior repaint">${esc(j?.type)}</textarea></label>
   <div class="grid2">${fBtn('jStart','Start date',fmtD(st.start),'Select date','cal')}${fBtn('jDue','Due date',fmtD(st.due),'Select date','cal')}</div>
-  <div class="grid2"><label class="fld unit"><span>Budget</span><input name="budget" type="number" inputmode="numeric" value="${esc(j?.budget||'')}" placeholder="0" style="padding-left:34px"><em style="left:15px;right:auto">R</em></label>${fBtn('jSt','Status',stLabel(st.status),'Status','layers')}</div>
+  <div class="grid2"><label class="fld unit"><span>Budget</span><input name="budget" type="number" inputmode="numeric" value="${esc(j?.budget||'')}" placeholder="0" class="rp"><em class="pre">R</em></label>${fBtn('jSt','Status',stLabel(st.status),'Status','layers')}</div>
   <div class="fld"><span>Crew</span><div class="chipin" id="jCrew"></div></div>
   <button class="btn" style="margin-top:14px">${j?'Save changes':'Create job'}</button></form>`);
   const crewDraw=()=>{const names=[...new Set([...S.crew.map(c=>c.name),...st.crew])];$('#jCrew').innerHTML=names.map(n=>`<button type="button" class="tg ${st.crew.includes(n)?'on':''}" data-n="${esc(n)}">${st.crew.includes(n)?ico('check',14,2.6):''}${esc(n)}</button>`).join('')+`<button type="button" class="tg add" id="jAddC">${ico('plus',14,2.4)}Add</button>`;
@@ -874,6 +959,7 @@ function openJob(id){
   <div class="stats" style="margin-top:12px"><div class="card stat"><b>${issues.filter(o=>!o.f.done).length}</b><span>Open issues</span></div><div class="card stat"><b>${dia.length}</b><span>Diary entries</span></div><div class="card stat"><b style="font-size:20px">${R(ordT)}</b><span>Orders</span></div></div>
   <div class="sec"><h2>Issues & snags</h2><button id="jScan">Scan</button></div>
   <div class="card list">${issues.length?issues.map(o=>`<button class="chk ${o.f.done?'on':''}" data-s="${o.s.id}" data-i="${o.i}"><span class="bx">${ico('check',16,3)}</span><div class="grow"><div class="t1">${esc(o.f.label)}</div><div class="t2">${esc(o.f.material||o.f.element||'')} · ${SEV[sev(o.f.severity)].t}</div></div></button>`).join(''):'<div class="empty">No issues yet. Scan the site and save the result to this job.</div>'}</div>
+  ${(S.measures||[]).some(m=>m.jobId===id)?`<div class="sec"><h2>Measurements</h2></div><div class="card list">${S.measures.filter(m=>m.jobId===id).map(m=>`<div class="it"><span class="ico-t c-b" style="width:36px;height:36px">${ico('line',18)}</span><div class="grow"><div class="t1">${esc(m.label)}</div><div class="t2">${esc((m.parts||[]).join(' · '))}</div></div><b>${esc(m.value)}</b></div>`).join('')}</div>`:''}
   <div class="acts"><button class="btn ghost" id="jDia">${ico('note',18)}Diary</button><button class="btn ghost" id="jOrd">${ico('cart',18)}Orders</button></div>
   <div class="sec"><h2>Site notes</h2></div><textarea id="jNotes" rows="3" placeholder="Access, client requests, keys…">${esc(j.notes)}</textarea>
   <div class="acts"><button class="btn ghost" id="jEdit">${ico('edit',18)}Edit job</button><button class="btn ghost" id="jShare">${ico('wa',18)}Send list</button></div>
@@ -890,16 +976,16 @@ const jobOpts=()=>[{v:'',l:'No job'},...S.jobs.map(j=>({v:j.id,l:j.name,sub:j.ad
 const jobName=id=>S.jobs.find(j=>j.id===id)?.name||'';
 
 /* ---------- tools hub ---------- */
-const TILES=[['diary','Site diary','Daily report to the boss','note','y'],['orders','Material orders','Lists for suppliers','cart','b'],['crew','Crew & hours','Clock in, weekly wages','users','g'],['tools','Tool register','Who has which tool','drill','y'],['weather','Site weather','Pour, plaster, roof?','sun','b'],['calc','Calculators','Paint, bricks, concrete','calc','b'],['guide','Field guide','Cracks, damp, electrics','book','g'],['safety','Safety check','Daily toolbox talk','shield','g']];
+const TILES=[['claims','Insurance claims','Assess to policy rules','claim','g'],['room','360° room scan','Whole room in one turn','r360','y'],['measure','Measure','AR tape and photo','ruler','b'],['diary','Site diary','Daily report to the boss','note','y'],['orders','Material orders','Lists for suppliers','cart','b'],['crew','Crew & hours','Clock in, weekly wages','users','g'],['tools','Tool register','Who has which tool','drill','y'],['weather','Site weather','Pour, plaster, roof?','sun','b'],['calc','Calculators','Paint, bricks, concrete','calc','b'],['guide','Field guide','Cracks, damp, electrics','book','g'],['safety','Safety check','Daily toolbox talk','shield','g']];
 function rTools(){
   const v=$('#v-tools');
   v.innerHTML=`<div class="vh rise"><div><div class="k">Everything for the site</div><h1>Tools</h1></div></div>
   <button class="card fmc rise" style="--i:1;margin-top:0" id="tChat">${AV(52)}<div class="grow"><div class="t1">Ask ${BOT}</div><div class="t2" style="white-space:normal">AI chatbot for methods, regs, costs and photos</div></div>${ico('chev',18)}</button>
   <div class="tiles">${TILES.map(([k,t,s,i,c],n)=>`<button class="card tile rise" style="--i:${n+2}" data-tile="${k}"><span class="ico-t c-${c}">${ico(i)}</span><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
   $('#tChat').onclick=()=>openChat();
-  v.querySelector('.tiles').onclick=e=>{const k=e.target.closest('[data-tile]')?.dataset.tile;if(!k)return;buzz(6);({diary:openDiary,orders:openOrders,crew:openCrew,tools:openToolReg,weather:openWeather,calc:openCalc,guide:openGuide,safety:openSafety})[k]()};
+  v.querySelector('.tiles').onclick=e=>{const k=e.target.closest('[data-tile]')?.dataset.tile;if(!k)return;buzz(6);({claims:openClaims,room:()=>openScanner().then(()=>setTimeout(startRoom,400)),measure:()=>openMeasure(),diary:openDiary,orders:openOrders,crew:openCrew,tools:openToolReg,weather:openWeather,calc:openCalc,guide:openGuide,safety:openSafety})[k]()};
 }
-const head=(t,sub,btn)=>`<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:16px"><div><h2>${t}</h2>${sub?`<div class="t2" style="white-space:normal;margin-top:4px">${sub}</div>`:''}</div>${btn||''}</div>`;
+const head=(t,sub,btn)=>`<div class="hd"><div class="grow"><h2>${t}</h2>${sub?`<div class="t2">${sub}</div>`:''}</div>${btn||''}</div>`;
 
 /* site diary */
 const ISSUES=['Power cut','Rain','Material late','Waiting on client','Inspection','Absent crew','Breakdown','Theft'];
@@ -913,7 +999,7 @@ function openDiary(jobId){
 function diaryForm(d,jobId){
   const st={date:d?.date||today(),jobId:d?.jobId??jobId??(S.jobs[0]?.id||''),crew:[...(d?.crew||Object.entries(S.att[today()]||{}).filter(([,a])=>a.in).map(([id])=>S.crew.find(c=>c.id===id)?.name).filter(Boolean))],issues:[...(d?.issues||[])],photos:[...(d?.photos||[])]};
   const wx=S.wx&&S.wx.days.find(x=>x.date===st.date);const wxs=d?.weather||(wx?`${WX[wx.code]||''}, ${wx.tmin}–${wx.tmax}°, rain ${wx.rain}%`:'');
-  openSheet(`<form class="sh" id="df" novalidate><h2>${d?'Edit entry':'Today on site'}</h2><div style="height:16px"></div>
+  openSheet(`<form class="sh" id="df" novalidate>${fhead(d?'Edit entry':'Today on site')}
   <div class="grid2">${fBtn('dDate','Date',fmtD(st.date),'Select','cal')}${fBtn('dJob','Job',jobName(st.jobId),'General','jobs')}</div>
   <label class="fld"><span>Weather</span><input name="weather" value="${esc(wxs)}" placeholder="e.g. Sunny, 28°"></label>
   <div class="fld"><span>Crew on site</span><div class="chipin" id="dCrew"></div></div>
@@ -964,9 +1050,9 @@ function openOrders(jobId){
 }
 function orderForm(jobId,after){
   const st={shop:'Cashbuild',job:jobId||''};
-  S2.open(`<form class="sh" id="of" novalidate><h2 style="font-size:22px">Add item</h2><div style="height:14px"></div>
+  S2.open(`<form class="sh" id="of" novalidate>${fhead('Add item')}
   <label class="fld"><span>Item</span><input name="item" placeholder="e.g. Cement 42.5N 50 kg"></label>
-  <div class="grid2"><label class="fld"><span>Quantity</span><input name="qty" placeholder="e.g. 10 bags"></label><label class="fld unit"><span>Est. price</span><input name="zar" type="number" inputmode="numeric" placeholder="0" style="padding-left:34px"><em style="left:15px;right:auto">R</em></label></div>
+  <div class="grid2"><label class="fld"><span>Quantity</span><input name="qty" placeholder="e.g. 10 bags"></label><label class="fld unit"><span>Est. price</span><input name="zar" type="number" inputmode="numeric" placeholder="0" class="rp"><em class="pre">R</em></label></div>
   <div class="grid2">${fBtn('oShop','Shop',st.shop,'Any','cart')}${fBtn('oJ','Job',jobName(st.job),'No job','jobs')}</div>
   <button class="btn" style="margin-top:12px">Add to list</button></form>`);
   $('#oShop').onclick=async()=>{const v=await pickInline('Shop',SHOPS.map(s=>({v:s})),st.shop);if(v){st.shop=v;setF('oShop',v)}};
@@ -996,10 +1082,10 @@ function openCrew(){
   openSheet('',{full:true});draw();
 }
 function crewForm(c,after){let trade=c?.trade||'General hand';
-  S2.open(`<form class="sh" id="cf2" novalidate><h2 style="font-size:22px">${c?'Edit':'Add'} crew member</h2><div style="height:14px"></div>
+  S2.open(`<form class="sh" id="cf2" novalidate>${fhead((c?'Edit':'Add')+' crew member')}
   <label class="fld"><span>Name</span><input name="name" value="${esc(c?.name)}" placeholder="e.g. Thabo"></label>
   ${fBtn('cTr','Trade',trade,'Trade','tools')}
-  <label class="fld unit"><span>Day rate</span><input name="rate" type="number" inputmode="numeric" value="${esc(c?.rate||'')}" placeholder="0" style="padding-left:34px"><em style="left:15px;right:auto">R</em></label>
+  <label class="fld unit"><span>Day rate</span><input name="rate" type="number" inputmode="numeric" value="${esc(c?.rate||'')}" placeholder="0" class="rp"><em class="pre">R</em></label>
   <button class="btn" style="margin-top:12px">Save</button></form>`);
   $('#cTr').onclick=async()=>{const v=await pickInline('Trade',TRADES.slice(1).map(t=>({v:t})),trade);if(v){trade=v;setF('cTr',v)}};
   $('#cf2').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')).trim();if(!name)return toast('Enter a name');
@@ -1010,7 +1096,7 @@ function openToolReg(){
   const draw=()=>{sc.innerHTML=`<div class="sh">${head('Tool register','Know who has which tool, so nothing walks off site.',`<button class="btn sm" id="tNew">${ico('plus',18,2.2)}Tool</button>`)}
     <div class="stats" style="margin-bottom:12px">${[['store','In store'],['out','Checked out'],['missing','Missing']].map(([k,l])=>`<div class="card stat"><b class="${k==='missing'&&S.tools.some(t=>t.status==='missing')?'red':''}">${S.tools.filter(t=>t.status===k).length}</b><span>${l}</span></div>`).join('')}</div>
     <div class="card list">${S.tools.map(t=>`<button class="it" data-t="${t.id}"><span class="ico-t" style="background:var(--card2)">${ico('drill',20)}</span><div class="grow"><div class="t1">${esc(t.name)}</div><div class="t2">${t.status==='out'?'With '+esc(t.holder):t.status==='missing'?'Missing':'In store'}${t.since?' · since '+esc(t.since):''}</div></div><span class="chip ${t.status==='out'?'s-low':t.status==='missing'?'s-critical':'s-ok'}">${t.status==='out'?'Out':t.status==='missing'?'Missing':'Store'}</span></button>`).join('')||'<div class="empty">Add your tools and equipment.</div>'}</div></div>`;
-    $('#tNew').onclick=()=>{S2.open(`<form class="sh" id="tf" novalidate><h2 style="font-size:22px">Add tool</h2><div style="height:14px"></div><label class="fld"><span>Tool or equipment</span><input name="name" placeholder="e.g. Makita angle grinder 115 mm"></label><button class="btn" style="margin-top:8px">Add</button></form>`);
+    $('#tNew').onclick=()=>{S2.open(`<form class="sh" id="tf" novalidate>${fhead('Add tool')}<label class="fld"><span>Tool or equipment</span><input name="name" placeholder="e.g. Makita angle grinder 115 mm"></label><button class="btn" style="margin-top:8px">Add</button></form>`);
       $('#tf').onsubmit=e=>{e.preventDefault();const n=String(new FormData(e.target).get('name')).trim();if(!n)return;S.tools.push({id:uid(),name:n,holder:'',status:'store'});save();S2.close(true);draw()}};
     sc.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const t=S.tools.find(x=>x.id===b.dataset.t);
       const v=await pick({title:t.name,options:[...S.crew.map(c=>({v:'c:'+c.name,l:'Give to '+c.name,sub:c.trade})),{v:'store',l:'Back in store'},{v:'missing',l:'Mark as missing'},{v:'del',l:'Remove from register'}],value:t.status==='out'?'c:'+t.holder:t.status});
@@ -1090,21 +1176,26 @@ function rMe(){
   ${installCard(4)}
   <div class="card list rise" style="margin-top:14px;--i:5">
    <button class="it" id="pVoice"><span class="ico-t" style="background:var(--b2);color:var(--b)">${ico('speak',20)}</span><span class="grow t1">Read fixes aloud</span><span class="tog ${S.settings.voice?'on':''}"><i></i></span></button>
+   <button class="it" id="pVM"><span class="ico-t c-y">${ico('mic',20)}</span><div class="grow"><div class="t1">${BOT}'s voice</div><div class="t2">${S.settings.voiceMode==='phone'?'Phone voice':'Natural AI voice'} · tap to change or test</div></div>${ico('chev',18)}</button>
    <button class="it" id="pPin"><span class="ico-t" style="background:var(--card2)">${ico('key',20)}</span><span class="grow t1">Change PIN</span>${ico('chev',18)}</button>
    <button class="it" id="pClear"><span class="ico-t" style="background:var(--y2);color:#B98500">${ico('trash',20)}</span><span class="grow t1">Clear all scans</span>${ico('chev',18)}</button>
    <button class="it" id="pOut"><span class="ico-t" style="background:var(--card2)">${ico('out',20)}</span><span class="grow t1">Lock app</span>${ico('chev',18)}</button></div>
-  <p class="fine">Plumb 1.4</p>`;
+  <p class="fine">Plumb 1.5</p>`;
   bindCommon();
   $('#pEdit').onclick=editProfile;$('#pAI').onclick=()=>openAISetup();
   $('#pVoice').onclick=()=>{S.settings.voice=!S.settings.voice;save();rMe()};
-  $('#pPin').onclick=()=>{openSheet(`<form class="sh" id="pf" novalidate><h2>Change PIN</h2><div style="height:14px"></div><label class="fld"><span>Current PIN</span><input name="a" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><label class="fld"><span>New 4-digit PIN</span><input name="b" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><button class="btn">Save PIN</button></form>`);
+  $('#pVM').onclick=async()=>{const gv=[['Achird','Friendly male'],['Charon','Calm male'],['Puck','Upbeat male'],['Orus','Firm male'],['Kore','Clear female']],qv=[['daniel','Daniel (male)'],['troy','Troy (male)'],['austin','Austin (male)'],['hannah','Hannah (female)']];
+    const opts=[{v:'phone',l:'Phone voice',sub:'Built into your phone, works offline'},...(S.ai.provider==='groq'?qv.map(([v,l])=>({v:'q:'+v,l:'Natural · '+l,sub:'Groq voice, uses your key'})):S.ai.provider==='gemini'?gv.map(([v,l])=>({v:'g:'+v,l:'Natural · '+v,sub:l+' · Gemini voice, uses your key'})):[])];
+    const cur_=S.settings.voiceMode==='phone'?'phone':S.ai.provider==='groq'?'q:'+(S.settings.voice2||'daniel'):'g:'+(S.settings.voiceG||'Achird');
+    const v=await pick({title:`${BOT}'s voice`,options:opts,value:cur_});if(!v)return;if(v==='phone')S.settings.voiceMode='phone';else{S.settings.voiceMode='ai';if(v.startsWith('q:'))S.settings.voice2=v.slice(2);else S.settings.voiceG=v.slice(2)}save();rMe();testVoice()};
+  $('#pPin').onclick=()=>{openSheet(`<form class="sh" id="pf" novalidate>${fhead('Change PIN')}<label class="fld"><span>Current PIN</span><input name="a" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><label class="fld"><span>New 4-digit PIN</span><input name="b" inputmode="numeric" maxlength="4" type="password" style="letter-spacing:.4em"></label><button class="btn">Save PIN</button></form>`);
     $('#pf').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get('a')!==S.user.pin)return toast('Current PIN is wrong');if(!/^\d{4}$/.test(f.get('b')))return toast('New PIN must be 4 digits');S.user.pin=String(f.get('b'));save();closeSheet();toast('PIN changed')}};
   $('#pClear').onclick=()=>{openSheet(`<div class="sh"><h2>Clear all scans?</h2><p style="color:var(--mute)">${S.scans.length} scans will be removed from this phone. Jobs stay.</p><div class="acts"><button class="btn ghost" id="nk">Cancel</button><button class="btn" id="yk" style="background:var(--cr)">Clear</button></div></div>`);$('#nk').onclick=closeSheet;$('#yk').onclick=()=>{S.scans=[];save();closeSheet();rMe();toast('Scans cleared')}};
   $('#pOut').onclick=()=>{$('#app').classList.remove('on');updFab();showAuth()};
 }
 function editProfile(){
   const u=S.user;const st={photo:u.photo||'',logo:u.logo||'',role:u.role};
-  openSheet(`<form class="sh" id="ef" novalidate><h2>Edit profile</h2>
+  openSheet(`<form class="sh" id="ef" novalidate>${fhead('Edit profile')}
   <div class="phrow"><button type="button" class="phpick round" id="ePh">${st.photo?`<img src="${st.photo}" alt="">`:`<span>${esc(initials())}</span>`}<i>${ico('camera',16,2)}</i></button><div><div class="t1">Profile photo</div><div class="t2">Tap to take or choose</div>${st.photo?'<button type="button" class="lnkb" id="ePhX">Remove</button>':''}</div></div>
   <div class="phrow"><button type="button" class="phpick" id="eLg">${st.logo?`<img src="${st.logo}" alt="">`:HAT(34)}<i>${ico('image',16,2)}</i></button><div><div class="t1">Company logo</div><div class="t2">Shown on your profile</div>${st.logo?'<button type="button" class="lnkb" id="eLgX">Remove</button>':''}</div></div>
   <label class="fld"><span>Full name</span><input name="name" value="${esc(u.name)}"></label>
@@ -1197,8 +1288,8 @@ function shareText(t){S2.open(`<div class="sh"><h2 style="font-size:22px">Share<
   <pre style="white-space:pre-wrap;font:13px/1.55 Inter;color:var(--mute);background:#fff;box-shadow:var(--sh);padding:16px;border-radius:18px;margin-top:16px;max-height:40vh;overflow:auto;user-select:text">${esc(t)}</pre></div>`);
   $('#shC').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy blocked here')}};
   $('#shN').onclick=async()=>{try{await navigator.share({text:t})}catch(e){toast('Sharing not available here')}}}
-function openSaved(id){const r=S.scans.find(s=>s.id===id);if(!r)return;openSheet('',{full:true});showResult(r,r.thumb,true)}
-function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en[-_]ZA/i.test(v.lang))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;speechSynthesis.speak(u)}catch(e){toast('Voice not available here')}}
+function openSaved(id){const r=S.scans.find(s=>s.id===id);if(!r)return;openSheet('',{full:true});r.type==='room'?showRoom(r,true):showResult(r,r.thumb,true)}
+function say(t){speak(t)}
 
 /* ---------- Mandla chat ---------- */
 const SUGG=['What’s wrong in this photo?','How do I fix rising damp?','When do I need plan approval?','Cheapest way to fix a leaking roof','When is a CoC needed?'];
@@ -1210,20 +1301,25 @@ function openChat(opt={}){
   chatImg=img;const fn=(S.user?.name||'').split(' ')[0];
   const row=m=>m.role==='user'?`<div class="msg u">${m.img?`<img src="${m.img}" alt="" class="mimg">`:''}${esc(m.content)}</div>`:`<div class="arow">${FM(30)}<div class="msg a">${esc(m.content)}</div></div>`;
   const draw=()=>S.chat.map(row).join('')||`<div class="arow">${FM(30)}<div class="msg a">Howzit ${esc(fn)}! I'm ${BOT}, your site chatbot. Ask me anything about the job: methods, materials, SANS 10400, NHBRC, CoCs, costs and where to buy cheapest. Send me a photo and I'll check every detail.</div></div>`;
-  openSheet(`<div class="sh"><div class="row" style="justify-content:space-between"><div class="row" style="gap:12px">${AV(54)}<div><h2 style="font-size:24px">${BOT}</h2><div class="t2">${aiOn()?'<span style="color:var(--g)">Online</span> · AI site chatbot':'Offline · connect AI for real answers'}</div></div></div>${S.chat.length?'<button class="chip" id="cClr" style="height:32px">Clear</button>':''}</div>${aiOn()?'':'<button class="card inst" id="cAI" style="margin-top:14px"><span class="ico-t" style="background:var(--y2);color:#B98500">'+ico('spark')+'</span><div class="grow"><div class="t1">Connect AI so I can answer properly</div><div class="t2">Free Google key, 2 minutes</div></div>'+ico('chev',18)+'</button>'}<div class="msgs" id="msgs" style="margin-top:14px">${draw()}</div></div>`,{full:true,close:fromScan?resumeScan:null,foot:`<div class="sugg" id="cSug">${SUGG.map(s=>`<button>${esc(s)}</button>`).join('')}</div><div id="cPrev"></div><form class="cbar" id="cf"><button type="button" class="att" id="cPh" aria-label="Add photo">${ico('camera',22)}</button><textarea id="cIn" rows="1" placeholder="Message ${BOT}…" enterkeyhint="send">${esc(text)}</textarea><button class="snd" aria-label="Send">${ico('send',20,2)}</button></form>`});
+  openSheet(`<div class="sh"><div class="row" style="justify-content:space-between"><div class="row" style="gap:12px">${AV(54)}<div><h2 style="font-size:24px">${BOT}</h2><div class="t2">${aiOn()?'<span style="color:var(--g)">Online</span> · AI site chatbot':'Offline · connect AI for real answers'}</div></div></div><div class="row" style="gap:6px"><button class="ib vt ${S.settings.speak?'on':''}" id="cSpk" aria-label="Speak replies">${ico(S.settings.speak?'speak':'volx',20)}</button>${S.chat.length?'<button class="ib" id="cClr" aria-label="Clear chat">'+ico('trash',18)+'</button>':''}</div></div>${aiOn()?'':'<button class="card inst" id="cAI" style="margin-top:14px"><span class="ico-t" style="background:var(--y2);color:#B98500">'+ico('spark')+'</span><div class="grow"><div class="t1">Connect AI so I can answer properly</div><div class="t2">Free Google key, 2 minutes</div></div>'+ico('chev',18)+'</button>'}<div class="msgs" id="msgs" style="margin-top:14px">${draw()}</div></div>`,{full:true,close:fromScan?resumeScan:null,foot:`<div class="sugg" id="cSug">${SUGG.map(s=>`<button>${esc(s)}</button>`).join('')}</div><div id="cPrev"></div><form class="cbar" id="cf"><button type="button" class="att" id="cPh" aria-label="Add photo">${ico('camera',22)}</button><textarea id="cIn" rows="1" placeholder="Message ${BOT}…" enterkeyhint="send">${esc(text)}</textarea><button class="snd" id="cSnd" aria-label="Send">${ico(text?'send':'mic',20,2)}</button></form>`});
   const inp=$('#cIn'),box=$('#msgs');const down=(sm=true)=>sc.scrollTo({top:sc.scrollHeight,behavior:sm?'smooth':'auto'});down(false);
   const grow=()=>{inp.style.height='auto';inp.style.height=Math.min(140,Math.max(52,inp.scrollHeight))+'px'};grow();
-  inp.oninput=grow;inp.onfocus=()=>setTimeout(()=>down(),250);
+  const sndIco=()=>{const b=$('#cSnd');if(!b)return;const want=listening?'stop':inp.value.trim()?'send':(SR?'mic':'send');if(b.dataset.i!==want){b.dataset.i=want;b.innerHTML=ico(want,20,2);b.classList.toggle('rec',want==='stop')}};
+  let listening=false,talkLoop=false;
+  inp.oninput=()=>{grow();sndIco()};inp.onfocus=()=>setTimeout(()=>down(),250);sndIco();
+  $('#cSpk').onclick=()=>{S.settings.speak=!S.settings.speak;save();const b=$('#cSpk');b.classList.toggle('on',S.settings.speak);b.innerHTML=ico(S.settings.speak?'speak':'volx',20);if(!S.settings.speak)stopVoice();toast(S.settings.speak?`${BOT} will speak his replies`:'Voice off');buzz(6)};
+  async function mic(){if(listening){try{VO.rec?.stop()}catch(e){}talkLoop=false;return}stopVoice();listening=true;sndIco();inp.placeholder='Listening… speak now';buzz(10);
+    try{const t=await listen(p=>{inp.value=p;grow()});listening=false;inp.placeholder=`Message ${BOT}…`;sndIco();if(t){inp.value=t;talkLoop=true;send(true)}else talkLoop=false}catch(e){listening=false;talkLoop=false;inp.placeholder=`Message ${BOT}…`;sndIco();toast(e.message)}}
   const prev=()=>{$('#cPrev').innerHTML=chatImg?`<div class="prev"><img src="${chatImg.thumb}" alt=""><span>Photo attached</span><button type="button" id="cRm" aria-label="Remove photo">${ico('x',14,2.4)}</button></div>`:'';$('#cRm')&&($('#cRm').onclick=()=>{chatImg=null;prev()})};prev();
   $('#cSug').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(/photo/i.test(b.textContent)&&!chatImg){filePick(attach,true);return}inp.value=b.textContent;send()};
   $('#cClr')&&($('#cClr').onclick=()=>{S.chat=[];save();openChat()});
   $('#cAI')&&($('#cAI').onclick=()=>openAISetup(()=>openChat()));
   async function attach(f){try{chatImg=await shrink(f,1024,.82);prev();if(!inp.value)inp.value='What can you see here? Anything that needs fixing?';grow();inp.focus()}catch(e){toast('Could not read that photo')}}
   $('#cPh').onclick=()=>filePick(attach);
-  $('#cf').onsubmit=e=>{e.preventDefault();send()};
+  $('#cf').onsubmit=e=>{e.preventDefault();if(listening||!inp.value.trim())return mic();send()};
   inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
   let busy=false;
-  async function send(){const q=inp.value.trim();if(!q||busy)return;busy=true;inp.value='';grow();
+  async function send(byVoice){const q=inp.value.trim();if(!q||busy)return;busy=true;inp.value='';grow();sndIco();
     const im=chatImg;chatImg=null;prev();
     const hist=S.chat.slice(-10).map(m=>({role:m.role,content:m.content+(m.img?' [sent a photo]':'')}));
     S.chat.push({role:'user',content:q,img:im?im.thumb:null});
@@ -1231,10 +1327,11 @@ function openChat(opt={}){
     const tp=$('#tp'),m=tp.querySelector('.msg');tp.removeAttribute('id');let started=false;
     const big=sc.querySelector('.sh .av .fm');big&&big.classList.add('talk');
     let a;
-    if(aiOn()){try{a=clean(await ask({system:CHAT_SYS,prompt:q,history:hist,image64:im?im.b64:null,smart:!!(im&&S.settings.accurate),max:800,timeout:45000,onText:t=>{if(!started){started=true}m.textContent=clean(t);sc.scrollTop=sc.scrollHeight}}))}catch(e){a='Eish, I couldn’t get through just now. '+aiMsg(e)+(e.status===408?' Tip: run the speed test in Profile → AI connection, or try Groq.':'')}}
+    if(aiOn()){try{a=clean(await ask({system:chatSys(),prompt:q,history:hist,image64:im?im.b64:null,smart:!!(im&&S.settings.accurate),max:800,timeout:45000,onText:t=>{if(!started){started=true}m.textContent=clean(t);sc.scrollTop=sc.scrollHeight}}))}catch(e){a='Eish, I couldn’t get through just now. '+aiMsg(e)+(e.status===408?' Tip: run the speed test in Profile → AI connection, or try Groq.':'')}}
     else{await sleep(500);const hit=ANS.find(([ks])=>ks.some(k=>q.toLowerCase().includes(k)));a=(hit?hit[1]+'\n\n':'')+'I’m offline right now. Connect AI in Profile and I’ll answer anything properly, photos included.'}
     m.textContent=a;tp.querySelector('.fm')?.classList.remove('talk');big&&big.classList.remove('talk');
-    S.chat.push({role:'assistant',content:a});S.chat=S.chat.slice(-30);save();down();busy=false}
+    S.chat.push({role:'assistant',content:a});S.chat=S.chat.slice(-30);save();down();busy=false;sndIco();
+    if(S.settings.speak||byVoice){await speak(a);if(byVoice&&talkLoop&&SH.isOpen()&&$('#cSnd'))mic()}}
   if(autoSend&&text)setTimeout(send,250);
 }
 
@@ -1303,7 +1400,7 @@ function noAIPanel(){
   $('#fbA').onclick=()=>openAISetup(()=>{fb.classList.remove('on','glass');L.mode='ai';resumeScan()});
   $('#fbD').onclick=()=>{fb.classList.remove('on','glass');L.mode='demo';resumeScan()};
 }
-function closeScanner(){scanEl.classList.remove('on');L.gen++;cancelAnimationFrame(L.raf);L.stream&&L.stream.getTracks().forEach(t=>t.stop());L.stream=null;L.track=null;vid.srcObject=null;L.ref=null;L.boxes=[];$('#fb').classList.remove('glass');setTimeout(()=>{ox.clearRect(0,0,ov.width,ov.height);updFab()},300)}
+function closeScanner(){if(R3.on)stopRoom();setMode('scan');ctxKey='';$('#scCtx').innerHTML='';scanEl.classList.remove('on');L.gen++;cancelAnimationFrame(L.raf);L.stream&&L.stream.getTracks().forEach(t=>t.stop());L.stream=null;L.track=null;vid.srcObject=null;L.ref=null;L.boxes=[];$('#fb').classList.remove('glass');setTimeout(()=>{ox.clearRect(0,0,ov.width,ov.height);updFab()},300)}
 $('#scClose').onclick=()=>{closeScanner();scanJob=null;RENDER[cur]()};
 $('#scGal').onclick=()=>{setPaused(true);filePick(f=>analyse(f,{fromScan:true}))};
 $('#scPause').onclick=()=>{setPaused(!L.paused);pill(L.paused?'Paused':'Scanning',L.paused?'warn':'');buzz(8);if(!L.paused){clearBoxes();L.next=performance.now()+300}};
@@ -1404,11 +1501,11 @@ function applyDemo(found){
 }
 let trayKey='';
 function renderTray(){
-  const order={critical:0,high:1,medium:2,low:3,ok:4,fix:4.5,none:5};
-  const live=L.boxes.filter(b=>b.ta>0).sort((a,b)=>order[a.severity]-order[b.severity]);
+  const order={critical:0,high:1,medium:2,low:3,ok:4,fix:4.5,none:5};const VV=visBoxes();
+  const live=[...VV.show,...VV.big].sort((a,b)=>order[a.severity]-order[b.severity]);
   const key=live.map(b=>b.id+b.label+b.severity+(L.sel===b)).join('|');if(key===trayKey)return;trayKey=key;
   $('#tray').innerHTML=live.map(b=>`<div class="fc ${L.sel===b?'sel':''}" data-b="${b.id}"><span class="sv" style="background:${SEV[b.severity].c}"></span><div class="grow"><div class="t1">${esc(b.label)}</div><div class="t2">${esc([b.material,b.note].filter(Boolean).join(' · ')||KIND[b.kind]||'')}</div></div><button class="go" data-fix="${b.id}" aria-label="Full details">${ico('chev',20,2.2)}</button></div>`).join('');
-  $('#hint').style.opacity=live.length?0:1;
+  $('#hint').style.opacity=live.length&&!R3.on?0:1;
 }
 $('#tray').onclick=e=>{const fx=e.target.closest('[data-fix]');const card=e.target.closest('[data-b]');if(!card)return;const b=L.boxes.find(x=>x.id===card.dataset.b);if(!b)return;
   if(fx){L.sel=b;report(b);return}L.sel=L.sel===b?null:b;buzz(6);trayKey='';renderTray()};
@@ -1417,22 +1514,22 @@ ov.addEventListener('pointerup',e=>{const r=ov.getBoundingClientRect();const x=(
   L.sel=hit&&L.sel!==hit?hit:null;buzz(6);trayKey='';renderTray();if(hit){const el=$(`#tray [data-b="${hit.id}"]`);el&&el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}});
 function frame(ts){
   L.raf=requestAnimationFrame(frame);const dt=L.lt?Math.min(.05,(ts-L.lt)/1000):.016;L.lt=ts;
-  if(vid.readyState>=2&&!L.paused){if((L.tick=(L.tick+1)%2)===0)track();if(L.mode==='ai'&&!L.busy&&ts>=L.next&&!SH.isOpen())liveAnalyse();runDet(ts)}
+  if(vid.readyState>=2&&!L.paused){if((L.tick=(L.tick+1)%2)===0)track();if(L.mode==='ai'&&!R3.on&&!L.busy&&ts>=L.next&&!SH.isOpen())liveAnalyse();runDet(ts);roomTick(ts)}
   draw(dt,ts);
 }
 function rr(x,y,w,h,r){ox.beginPath();if(ox.roundRect)ox.roundRect(x,y,w,h,r);else ox.rect(x,y,w,h)}
 function draw(dt,ts){
-  const W=L.W,H=L.H;ox.clearRect(0,0,W,H);const k=1-Math.exp(-dt*8),ka=1-Math.exp(-dt*6);
+  const W=L.W,H=L.H;ox.clearRect(0,0,W,H);const k=1-Math.exp(-dt*8),ka=1-Math.exp(-dt*6);const VV=visBoxes();VIS=VV.show;
   const live=L.boxes.filter(b=>b.ta>0||b.a>.01),any=live.some(b=>b.ta>0);
-  if(L.busy&&!L.paused&&!any){const y=((ts/1800)%1)*H;const g=ox.createLinearGradient(0,y-90,0,y);g.addColorStop(0,'rgba(255,194,26,0)');g.addColorStop(1,'rgba(255,194,26,.16)');ox.fillStyle=g;ox.fillRect(0,y-90,W,90);ox.fillStyle='rgba(255,210,80,.85)';ox.fillRect(0,y-1,W,2)}
-  if(!live.length&&!L.paused){const s=Math.min(W,H)*.3,cx=W/2,cy=H/2-30,p=.5+.5*Math.sin(ts/500),l=24;ox.strokeStyle=`rgba(255,255,255,${.55+.3*p})`;ox.lineWidth=2.5;ox.lineCap='round';
+  if(L.busy&&!L.paused&&!any&&!R3.on){const y=((ts/1800)%1)*H;const g=ox.createLinearGradient(0,y-90,0,y);g.addColorStop(0,'rgba(255,194,26,0)');g.addColorStop(1,'rgba(255,194,26,.16)');ox.fillStyle=g;ox.fillRect(0,y-90,W,90);ox.fillStyle='rgba(255,210,80,.85)';ox.fillRect(0,y-1,W,2)}
+  if(!live.length&&!L.paused&&!R3.on){const s=Math.min(W,H)*.3,cx=W/2,cy=H/2-30,p=.5+.5*Math.sin(ts/500),l=24;ox.strokeStyle=`rgba(255,255,255,${.55+.3*p})`;ox.lineWidth=2.5;ox.lineCap='round';
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{const x=cx+a*s,y=cy+b*s*.9;ox.beginPath();ox.moveTo(x,y-b*l);ox.lineTo(x,y);ox.lineTo(x-a*l,y);ox.stroke()});
     ox.fillStyle='rgba(255,194,26,.95)';ox.beginPath();ox.arc(cx,cy,3.5,0,7);ox.fill()}
   ox.font='600 12.5px Inter, sans-serif';ox.textBaseline='middle';const placed=[];
   const sorted=[...live].sort((a,b)=>(b.c.w*b.c.h)-(a.c.w*a.c.h));
   for(const b of sorted){
     for(const q of ['x','y','w','h'])b.c[q]+=(b.t[q]-b.c[q])*k;
-    const target=b.ta*(L.steady?1:.5)*(L.sel&&L.sel!==b?.35:1);b.a+=(target-b.a)*ka;
+    const target=b.ta*(VIS.has(b)?1:0)*(L.steady?1:.5)*(L.sel&&L.sel!==b?.35:1);b.a+=(target-b.a)*ka;
     const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H,a=b.a;if(a<.01)continue;
     const obj=b.severity==='none'||b.severity==='fix',pop=Math.min(1,(ts-b.born)/500),sc_=1+.05*(1-pop)*(1-pop);
     ox.save();ox.globalAlpha=a;ox.translate(x+w/2,y+h/2);ox.scale(sc_,sc_);ox.translate(-(x+w/2),-(y+h/2));
@@ -1443,17 +1540,369 @@ function draw(dt,ts){
     ox.restore();
   }
   for(const b of [...live].sort((a,b)=>(a.c.w*a.c.h)-(b.c.w*b.c.h))){
-    const a=b.a;if(a<.05)continue;const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H;
-    const txt=b.label,tw=ox.measureText(txt).width+32,lx0=Math.max(8,Math.min(W-tw-8,x));let lx=lx0,ly=y-32>78?y-32:Math.max(78,y+8);
-    const cand=[[lx0,ly],[lx0,y+8],[lx0,y+h-34],[Math.max(8,Math.min(W-tw-8,x+w-tw)),y+8],[lx0,y+h+6]];for(let k=0;k<8;k++)cand.push([lx0,Math.max(78,y+8)+32*k],[Math.max(8,W-tw-8),Math.max(78,y+8)+32*k]);let okP=false;for(const [cx,cy] of cand){if(cy<78||cy>H-210)continue;if(!placed.some(p=>cx<p[0]+p[2]+6&&cx+tw+6>p[0]&&cy<p[1]+32&&cy+32>p[1])){lx=cx;ly=cy;okP=true;break}}if(!okP)continue;
+    const a=b.a;if(a<.05||!VIS.has(b))continue;const col=SEV[b.severity].c,x=b.c.x*W,y=b.c.y*H,w=b.c.w*W,h=b.c.h*H;
+    const txt=b.label,tw=ox.measureText(txt).width+32,lx0=Math.max(8,Math.min(W-tw-8,x)),TOP=ctxKey?112:80;let lx=lx0,ly=y-32>TOP?y-32:Math.max(TOP,y+8);
+    const cand=[[lx0,ly],[lx0,y+8],[lx0,y+h-34],[Math.max(8,Math.min(W-tw-8,x+w-tw)),y+8],[lx0,y+h+6]];for(let k=0;k<8;k++)cand.push([lx0,Math.max(TOP,y+8)+32*k],[Math.max(8,W-tw-8),Math.max(TOP,y+8)+32*k]);let okP=false;for(const [cx,cy] of cand){if(cy<TOP||cy>H-250)continue;if(!placed.some(p=>cx<p[0]+p[2]+6&&cx+tw+6>p[0]&&cy<p[1]+32&&cy+32>p[1])){lx=cx;ly=cy;okP=true;break}}if(!okP)continue;
     placed.push([lx,ly,tw]);
     ox.save();ox.globalAlpha=a;ox.fillStyle='rgba(0,0,0,.18)';rr(lx,ly+2,tw,26,13);ox.fill();ox.fillStyle='#fff';rr(lx,ly,tw,26,13);ox.fill();
     ox.fillStyle=col;ox.beginPath();ox.arc(lx+13,ly+13,3.8,0,7);ox.fill();
     ox.fillStyle='#0B0C0E';ox.fillText(txt,lx+22,ly+13.5);ox.restore();
   }
+  if(R3.on)drawRing(ts);renderCtx(VV.big);
   const before=L.boxes.length;L.boxes=L.boxes.filter(b=>!(b.ta===0&&b.a<.02));if(L.boxes.length!==before)renderTray();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&L.stream){setPaused(true);pill('Paused','warn')}});
+
+/* =================== v1.5 MODULES =================== */
+const IC2={r360:'<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>',ruler:'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',claim:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 14l2 2 4-4"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',volx:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 4 6M21 9l-4 6"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2.5"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',compare:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/>',line:'<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5 17.5 6.5"/>'};
+Object.assign(IC,IC2);
+
+/* ---------- cleaner highlights: few, prioritised boxes; large surfaces become context chips ---------- */
+let VIS=new Set();
+function visBoxes(){const pr={critical:0,high:1,medium:2,low:3,fix:4,ok:5,none:6};
+  if(R3.on)return{show:new Set(),big:[]};
+  const live=L.boxes.filter(b=>b.ta>0),hasAI=live.some(b=>b.src==='ai');const big=[],small=[];
+  for(const b of live){const ar=b.t.w*b.t.h;(ar>.38&&b.kind!=='defect'?big:small).push(b)}
+  small.sort((a,b)=>pr[a.severity]-pr[b.severity]||(a.t.w*a.t.h)-(b.t.w*b.t.h));
+  const out=[];let obj=0;for(const b of small){if(b.severity==='none'){if(obj>=(hasAI?1:3))continue;obj++}out.push(b);if(out.length>=5)break}
+  return{show:new Set(out),big:big.sort((a,b)=>pr[a.severity]-pr[b.severity]).slice(0,2)};
+}
+let ctxKey='';
+function renderCtx(big){const el=$('#scCtx');if(!el)return;const k=big.map(b=>b.id+b.label+b.severity).join('|');if(k===ctxKey)return;ctxKey=k;
+  el.innerHTML=big.map(b=>`<span><i style="background:${SEV[b.severity].c}"></i>${esc(b.label)}${b.condition&&b.condition!=='n/a'?' · '+esc(b.condition):''}</span>`).join('')}
+
+/* ---------- 360° room scan ---------- */
+const R3={on:false,start:null,sect:new Array(8).fill(false),caps:[],last:0,ori:null,src:''};
+const DIRS=['Front','Front-right','Right','Back-right','Behind','Back-left','Left','Front-left'];
+function compassHeading(a,b,g){const d=Math.PI/180,x=b*d,y=g*d,z=a*d,cX=Math.cos(x),cY=Math.cos(y),cZ=Math.cos(z),sX=Math.sin(x),sY=Math.sin(y),sZ=Math.sin(z);const Vx=-cZ*sY-sZ*sX*cY,Vy=-sZ*sY+cZ*sX*cY;let h=Math.atan(Vx/Vy);if(Vy<0)h+=Math.PI;else if(Vx<0)h+=2*Math.PI;return h*180/Math.PI}
+function onOri(e){if(e.alpha==null)return;R3.ori={h:compassHeading(e.alpha,e.beta||0,e.gamma||0),t:performance.now(),abs:e.absolute||e.type==='deviceorientationabsolute'}}
+function heading(){if(R3.ori&&performance.now()-R3.ori.t<700){R3.src='sensor';return R3.ori.h}R3.src='camera';return((-L.cum.x*62)%360+360)%360}
+function startRoom(){
+  if(!L.stream){toast('Camera not ready');return}
+  addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);
+  Object.assign(R3,{on:true,start:null,sect:new Array(8).fill(false),caps:[],last:0});
+  clearBoxes();setMode('room');pill('360° · stand in the middle','busy');$('#hint').textContent='Hold the phone upright and turn slowly on the spot';$('#hint').style.opacity=1;
+  setTimeout(()=>{R3.start=heading();buzz(15)},500);
+}
+function stopRoom(){R3.on=false;removeEventListener('deviceorientationabsolute',onOri);removeEventListener('deviceorientation',onOri);$('#hint').textContent='Point at a wall, roof, door or fitting'}
+function roomTick(ts){
+  if(!R3.on||R3.start==null||L.paused)return;
+  const rel=((heading()-R3.start)%360+360)%360,s=Math.floor(((rel+22.5)%360)/45);R3.rel=rel;
+  if(!R3.sect[s]&&L.steady&&ts-R3.last>650){R3.last=ts;R3.sect[s]=true;const c=frameCanvas(720);if(!c)return;
+    const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');buzz(18);
+    R3.caps.push({s,dir:DIRS[s],url:c.toDataURL('image/jpeg',.7),seen:L.boxes.filter(b=>b.ta>0).map(b=>b.label)});
+    const n=R3.sect.filter(Boolean).length;pill(`360° · ${n} of 8 captured`,'busy');
+    if(n>=8){stopRoom();setTimeout(finishRoom,350)}}
+}
+function drawRing(ts){
+  const W=L.W,H=L.H,cx=W/2,cy=H*.42,R=Math.min(W,H)*.22,n=R3.sect.filter(Boolean).length;
+  ox.save();ox.fillStyle='rgba(11,12,14,.35)';ox.beginPath();ox.arc(cx,cy,R+26,0,7);ox.fill();
+  for(let i=0;i<8;i++){const a0=(-90+i*45-22.5+3)*Math.PI/180,a1=(-90+i*45+22.5-3)*Math.PI/180;ox.beginPath();ox.arc(cx,cy,R,a0,a1);ox.lineWidth=R3.sect[i]?12:8;ox.lineCap='round';ox.strokeStyle=R3.sect[i]?'#FFC21A':'rgba(255,255,255,.28)';ox.stroke()}
+  if(R3.start!=null){const a=(-90+(R3.rel||0))*Math.PI/180,px=cx+Math.cos(a)*R,py=cy+Math.sin(a)*R;ox.fillStyle='#fff';ox.beginPath();ox.arc(px,py,9+1.5*Math.sin(ts/180),0,7);ox.fill();ox.fillStyle='#2F5BFF';ox.beginPath();ox.arc(px,py,5,0,7);ox.fill()}
+  ox.fillStyle='#fff';ox.textAlign='center';ox.font='600 34px "Inter Tight", Inter, sans-serif';ox.fillText(`${n}/8`,cx,cy-4);
+  ox.font='500 13px Inter, sans-serif';ox.fillStyle='rgba(255,255,255,.85)';ox.fillText(R3.start==null?'Getting ready…':n?'Keep turning slowly':'Start turning slowly',cx,cy+24);
+  ox.font='500 11px Inter, sans-serif';ox.fillStyle='rgba(255,255,255,.6)';ox.fillText(R3.src==='sensor'?'Using compass':'Using camera motion',cx,cy+42);ox.textAlign='start';ox.restore();
+}
+const ROOM_P=d=>`This photo is the "${d}" view of a 360° scan of one room in South Africa. List the building elements and every visible defect, however small. JSON only:
+{"items":[{"label":"2-4 words","kind":"element|defect","material":"","condition":"good|fair|poor|unsafe","severity":"ok|low|medium|high|critical","note":"max 12 words: what it is or what to do","zar":0}]}
+zar = rough repair cost in rand for defects, else 0. Max 6 items, defects first.`;
+async function finishRoom(){
+  setPaused(true);setMode('scan');pill('Paused','warn');const caps=R3.caps.sort((a,b)=>a.s-b.s);
+  if(!caps.length){toast('Nothing captured. Try again and turn slowly.');resumeScan();return}
+  openSheet(`<div class="sh">${head('Room scan',`${caps.length} views captured`)}<div class="pano">${caps.map((c,i)=>`<div class="pv"><img src="${c.url}" alt=""><span>${c.dir}</span><i id="pvS${i}"><span class="spin"></span></i></div>`).join('')}</div><div class="steps" id="rmS" style="margin-top:14px"><span class="spin"></span>${aiOn()?BOT+' is checking every view…':'Connect AI for a full room report'}</div></div>`,{full:true,close:resumeScan});
+  if(!aiOn()){$('#rmS').innerHTML=`<button class="btn blue" id="rmAI">${ico('spark',18)}Connect AI</button>`;$('#rmAI').onclick=()=>openAISetup(()=>roomAnalyse(caps));return}
+  roomAnalyse(caps);
+}
+async function roomAnalyse(caps){
+  let i=0,done=0;const run=async()=>{while(i<caps.length){const c=caps[i++],k=caps.indexOf(c);
+    try{const j=pj(await ask({system:KB,prompt:ROOM_P(c.dir),image64:c.url.split(',')[1],json:true,max:900,timeout:30000}));c.items=(j.items||[]).map(it=>{const n=normItem(it);return{...it,severity:n.severity,kind:n.kind,label:n.label}})}catch(e){c.items=[];c.err=aiMsg(e)}
+    done++;const el=$('#pvS'+k);if(el)el.innerHTML=c.err?'!':String(c.items.filter(x=>x.kind==='defect').length);const st=$('#rmS');if(st)st.innerHTML=`<span class="spin"></span>${done} of ${caps.length} views checked…`}};
+  await Promise.all([run(),run()]);
+  const thumb=caps[0].url;const findings=[];caps.forEach(c=>(c.items||[]).forEach(it=>findings.push({...it,dir:c.dir,element:it.material||'',materials:+it.zar?[{item:'Repair: '+it.label,qty:'1',zar:+it.zar}]:[],steps:[],diagnosis:it.note||''})));
+  const r={id:uid(),at:Date.now(),type:'room',scene:'360° room scan',summary:'',findings,thumb:await small(thumb),jobId:scanJob,room:caps.map(c=>({dir:c.dir,url:c.url,items:c.items||[],err:c.err||''}))};
+  const nd=findings.filter(f=>f.kind==='defect').length;r.summary=nd?`${nd} defect${nd>1?'s':''} found around the room. Worst: ${findings.filter(f=>f.kind==='defect').sort((a,b)=>SEV[b.severity].w-SEV[a.severity].w)[0].label.toLowerCase()} (${findings.filter(f=>f.kind==='defect').sort((a,b)=>SEV[b.severity].w-SEV[a.severity].w)[0].dir.toLowerCase()}).`:'No defects found around the room.';
+  if(SH.isOpen())showRoom(r,false);
+}
+async function small(url,max=520){const im=new Image();im.src=url;await im.decode();const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.62)}
+function showRoom(r,saved){
+  const defs=r.findings.filter(f=>f.kind==='defect').sort((a,b)=>SEV[b.severity].w-SEV[a.severity].w);const els=[...new Set(r.findings.filter(f=>f.kind!=='defect').map(f=>f.label))];
+  const s=score(defs),col=s>=7.5?'var(--g)':s>=5?'var(--y)':'var(--cr)';const tot=defs.reduce((n,f)=>n+(+f.zar||0),0);let jobId=r.jobId||'';
+  sc.innerHTML=`<div class="sh">${head('Room scan',new Date(r.at).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}
+  <div class="pano">${r.room.map(c=>`<div class="pv"><img src="${c.url}" alt=""><span>${c.dir}</span>${c.items.some(x=>x.kind==='defect')?`<i>${c.items.filter(x=>x.kind==='defect').length}</i>`:''}</div>`).join('')}</div>
+  <div class="card score" style="margin-top:14px"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--card2)" stroke-width="3.2"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${97.4*s/10} 97.4"/></svg><b>${fmt(s,1)}</b></div><div class="grow"><div class="t1">Room condition ${s>=7.5?'good':s>=5?'fair':'poor'}</div><div class="t2" style="white-space:normal">${esc(r.summary)}</div>${tot?`<div class="t2" style="color:var(--ink);margin-top:4px">≈ ${R(tot)} to repair</div>`:''}</div></div>
+  <div class="sec"><h2>Defects</h2><span class="t2">${defs.length}</span></div>
+  <div class="card list">${defs.map(f=>`<div class="it"><span class="sv2" style="background:${SEV[f.severity].c}"></span><div class="grow"><div class="t1" style="white-space:normal">${esc(f.label)}</div><div class="t2" style="white-space:normal">${esc(f.dir)} · ${esc(f.note||f.material||'')}</div></div><b style="white-space:nowrap">${+f.zar?R(f.zar):''}</b></div>`).join('')||'<div class="empty">No defects found. Nice.</div>'}</div>
+  ${els.length?`<div class="sec"><h2>Also identified</h2></div><div class="tags">${els.map(e=>`<span class="chip">${esc(e)}</span>`).join('')}</div>`:''}
+  ${saved?'':fBtn('rmJob','Save to job',jobName(jobId),'No job','jobs')}
+  <div class="acts">${saved?`<button class="btn ghost" id="rmDel" style="color:var(--cr)">${ico('trash',18)}Delete</button>`:`<button class="btn blue" id="rmSave">${ico('check',18,2.2)}Save scan</button>`}<button class="btn ghost" id="rmShare">${ico('wa',18)}Share</button></div>
+  <button class="btn ghost" id="rmAsk" style="margin-top:10px;padding-left:8px">${FM(36)}Ask ${BOT} about this room</button></div>`;
+  sc.scrollTop=0;
+  $('#rmJob')&&($('#rmJob').onclick=async()=>{const v=await pick({title:'Save to which job?',options:jobOpts(),value:jobId});if(v!==undefined){jobId=v;setF('rmJob',jobName(v),'No job')}});
+  $('#rmShare').onclick=()=>shareText(`*PLUMB 360° ROOM SCAN*\n${jobName(r.jobId)||''}\n${new Date(r.at).toLocaleString('en-ZA')}\nCondition: ${fmt(s,1)}/10\n${r.summary}\n\n`+defs.map((f,i)=>`${i+1}. ${f.label} [${SEV[f.severity].t}] — ${f.dir}${f.note?': '+f.note:''}${+f.zar?' (~'+R(f.zar)+')':''}`).join('\n')+(tot?`\n\nEstimated repairs: ${R(tot)}`:''));
+  $('#rmAsk').onclick=()=>openChat({text:`I did a 360° scan of a room. Defects: ${defs.map(f=>f.label+' ('+f.dir+')').join(', ')||'none'}. What should I fix first and how?`});
+  if(saved)$('#rmDel').onclick=()=>{S.scans=S.scans.filter(x=>x.id!==r.id);save();closeSheet();RENDER[cur]();toast('Scan deleted')};
+  else $('#rmSave').onclick=async()=>{r.jobId=jobId||null;r.room=await Promise.all(r.room.map(async c=>({...c,url:await small(c.url,420)})));S.scans.unshift(r);S.scans=S.scans.slice(0,30);save();buzz(15);toast('Room scan saved');closeSheet();RENDER[cur]()};
+}
+
+/* ---------- scanner modes ---------- */
+let MODE='scan';
+function setMode(m){MODE=m;$$('#scModes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('#tray').style.visibility=m==='room'?'hidden':'';$('#scAsk').style.visibility=m==='room'?'hidden':''}
+$('#scModes').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;buzz(8);
+  if(m==='scan'){if(R3.on){stopRoom();R3.caps.length?finishRoom():resumeScan()}setMode('scan')}
+  if(m==='room'){if(!R3.on)startRoom()}
+  if(m==='measure'){if(R3.on)stopRoom();setMode('scan');openMeasure(true)}};
+
+/* ---------- MEASURE: AR tape (WebXR + ARCore) with photo-reference fallback ---------- */
+const AR={s:null,pts:[],ret:null,PV:null,unit:'cm',hts:null,ref:null,gl:null,lines:[]};
+async function arSupported(){try{return !!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-ar'))}catch(e){return false}}
+function m4(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+const d3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+function fmtLen(m,u=AR.unit){return u==='m'?fmt(m,2)+' m':u==='mm'?fmt(Math.round(m*1000))+' mm':fmt(m*100,1)+' cm'}
+async function openMeasure(fromScan){
+  const ar=await arSupported();
+  openSheet(`<div class="sh">${head('Measure','Real dimensions with your phone camera.')}
+  <button class="card mopt" id="mAR" ${ar?'':'disabled'}><span class="ico-t c-y">${ico('ruler')}</span><div class="grow"><div class="t1">AR tape measure ${ar?'<span class="chip s-ok" style="height:22px">Best</span>':''}</div><div class="t2" style="white-space:normal">${ar?'Tap points in the real room. Accurate to about 1–2 cm.':'Not available on this phone (needs ARCore and Chrome).'}</div></div>${ico('chev',18)}</button>
+  <button class="card mopt" id="mPh"><span class="ico-t c-b">${ico('camera')}</span><div class="grow"><div class="t1">Measure from a photo</div><div class="t2" style="white-space:normal">Uses something of known size in the photo, like an A4 page, a bank card or a brick.</div></div>${ico('chev',18)}</button>
+  ${(S.measures||[]).length?`<div class="sec"><h2>Saved measurements</h2></div><div class="card list">${S.measures.slice(0,8).map(m=>`<div class="it"><span class="ico-t c-b" style="width:36px;height:36px">${ico('line',18)}</span><div class="grow"><div class="t1">${esc(m.label||'Measurement')}</div><div class="t2">${esc(jobName(m.jobId)||'No job')} · ${new Date(m.at).toLocaleDateString('en-ZA',{day:'numeric',month:'short'})}</div></div><b>${esc(m.value)}</b></div>`).join('')}</div>`:''}</div>`,{full:true,close:fromScan?resumeScan:null});
+  $('#mAR').onclick=async()=>{if(!ar)return;SH.close(true);if(scanEl.classList.contains('on'))closeScanner();const ok=await startAR();if(!ok)openMeasure()};
+  $('#mPh').onclick=async()=>{if(fromScan&&L.stream){const c=frameCanvas(1400);SH.close(true);setPaused(true);photoMeasure(c.toDataURL('image/jpeg',.86),true)}else filePick(async f=>{photoMeasure(await readImg(f,1400))},true)};
+}
+async function startAR(){
+  const ui=$('#arUI');ui.hidden=false;AR.pts=[];AR.ret=null;AR.lines=[];arUI();
+  let s;try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:ui}})}catch(e){ui.hidden=true;toast('AR could not start: '+(e.message||'not supported'));return false}
+  AR.s=s;const cv=document.createElement('canvas');const gl=cv.getContext('webgl',{xrCompatible:true,alpha:true});AR.gl=gl;
+  try{await gl.makeXRCompatible?.()}catch(e){}
+  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl)});
+  AR.ref=await s.requestReferenceSpace('local');const viewer=await s.requestReferenceSpace('viewer');AR.hts=await s.requestHitTestSource({space:viewer});
+  s.addEventListener('end',arEnded);s.addEventListener('select',()=>arAdd());
+  s.requestAnimationFrame(arFrame);return true;
+}
+$('#arUI').addEventListener('beforexrselect',e=>{if(e.target.closest('button'))e.preventDefault()});
+function arFrame(t,frame){const s=AR.s;if(!s)return;s.requestAnimationFrame(arFrame);const gl=AR.gl,bl=s.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,bl.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const pose=frame.getViewerPose(AR.ref);if(!pose)return;const v=pose.views[0];AR.PV=m4(v.projectionMatrix,v.transform.inverse.matrix);
+  const hr=frame.getHitTestResults(AR.hts);const p=hr.length?hr[0].getPose(AR.ref).transform.position:null;AR.ret=p?{x:p.x,y:p.y,z:p.z}:null;arDraw()}
+function arProj(p){const m=AR.PV,W=innerWidth,H=innerHeight;if(!m)return null;const cx=m[0]*p.x+m[4]*p.y+m[8]*p.z+m[12],cy=m[1]*p.x+m[5]*p.y+m[9]*p.z+m[13],cw=m[3]*p.x+m[7]*p.y+m[11]*p.z+m[15];if(cw<=.001)return null;return{x:(cx/cw*.5+.5)*W,y:(1-(cy/cw*.5+.5))*H}}
+function arDraw(){
+  const cv=$('#arCv'),W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=W*dpr;cv.height=H*dpr}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const lines=[...AR.lines,AR.pts];c.lineCap='round';c.font='600 14px Inter, sans-serif';c.textBaseline='middle';c.textAlign='center';
+  const seg=(a,b,live)=>{const A=arProj(a),B=arProj(b);if(!A||!B)return;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=6;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();c.strokeStyle=live?'#FFC21A':'#fff';c.lineWidth=3.5;c.setLineDash(live?[10,8]:[]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();c.setLineDash([]);
+    const t=fmtLen(d3(a,b)),mx=(A.x+B.x)/2,my=(A.y+B.y)/2,tw=c.measureText(t).width+22;c.fillStyle=live?'#FFC21A':'#fff';c.beginPath();c.roundRect?c.roundRect(mx-tw/2,my-15,tw,30,15):c.rect(mx-tw/2,my-15,tw,30);c.fill();c.fillStyle='#0B0C0E';c.fillText(t,mx,my+1)};
+  for(const ln of lines)for(let i=1;i<ln.length;i++)seg(ln[i-1],ln[i],false);
+  for(const ln of lines)for(const p of ln){const P=arProj(p);if(!P)continue;c.fillStyle='#fff';c.beginPath();c.arc(P.x,P.y,8,0,7);c.fill();c.fillStyle='#2F5BFF';c.beginPath();c.arc(P.x,P.y,4.5,0,7);c.fill()}
+  if(AR.ret&&AR.pts.length)seg(AR.pts[AR.pts.length-1],AR.ret,true);
+  const R=AR.ret&&arProj(AR.ret);const cx=R?R.x:W/2,cy=R?R.y:H/2;
+  c.strokeStyle=R?'#FFC21A':'rgba(255,255,255,.6)';c.lineWidth=3;c.beginPath();c.arc(cx,cy,22,0,7);c.stroke();c.fillStyle=R?'#FFC21A':'rgba(255,255,255,.6)';c.beginPath();c.arc(cx,cy,3.5,0,7);c.fill();
+  $('#arHint').textContent=!R?'Move the phone slowly to find a surface':AR.pts.length?'Move to the next point and tap +':'Aim the circle at the start point and tap +';
+  const all=[...AR.lines,AR.pts].filter(l=>l.length>1);const tot=all.reduce((n,l)=>n+l.slice(1).reduce((s,p,i)=>s+d3(l[i],p),0),0);$('#arTot').textContent=all.length?fmtLen(tot):'—';$('#arCnt').textContent=all.reduce((n,l)=>n+l.length-1,0)+' segment(s)';
+}
+function arUI(){$('#arUI').innerHTML=`<canvas id="arCv"></canvas><div class="artop"><button class="cb" id="arX" aria-label="Finish">${ico('x',22,2)}</button><div class="pill"><i></i><span id="arHint">Starting AR…</span></div><button class="cb" id="arU" aria-label="Units" style="font:600 13px Inter">cm</button></div>
+  <div class="arbot"><div class="artot"><div><b id="arTot">—</b><span id="arCnt">0 segment(s)</span></div></div><div class="arctl"><button class="cb" id="arUndo" aria-label="Undo">${ico('undo',22,2)}</button><button class="arplus" id="arAdd" aria-label="Add point">${ico('plus',34,2.6)}</button><button class="cb" id="arNew" aria-label="New line">${ico('line',22,2)}</button></div><button class="btn yel" id="arDone">Done</button></div>`;
+  $('#arX').onclick=$('#arDone').onclick=()=>AR.s?AR.s.end():arEnded();$('#arAdd').onclick=arAdd;
+  $('#arUndo').onclick=()=>{if(AR.pts.length)AR.pts.pop();else if(AR.lines.length)AR.pts=AR.lines.pop();buzz(8)};
+  $('#arNew').onclick=()=>{if(AR.pts.length>1){AR.lines.push(AR.pts);AR.pts=[];buzz(10);toast('New line started')}};
+  $('#arU').onclick=e=>{AR.unit=AR.unit==='cm'?'m':AR.unit==='m'?'mm':'cm';e.currentTarget.textContent=AR.unit;buzz(6)}}
+function arAdd(){if(!AR.ret){toast('Find a surface first');return}AR.pts.push({...AR.ret});buzz(15)}
+function arEnded(){const ui=$('#arUI');ui.hidden=true;try{AR.hts?.cancel()}catch(e){}AR.s=null;
+  const lines=[...AR.lines,AR.pts].filter(l=>l.length>1);if(!lines.length)return;
+  const segs=[];lines.forEach((l,li)=>l.slice(1).forEach((p,i)=>segs.push({line:li+1,m:d3(l[i],p)})));measureResult(segs.map((s,i)=>({label:`Line ${s.line}, segment ${i+1}`,m:s.m})),'AR tape')}
+function measureResult(items,how){
+  const tot=items.reduce((n,s)=>n+s.m,0);let jobId=S.jobs[0]?.id||'';
+  openSheet(`<div class="sh">${head('Measurements',how)}<div class="calc"><div class="res"><div class="lab">Total length</div><div class="big">${fmtLen(tot)}</div><dl>${items.map(s=>`<dt>${esc(s.label)}</dt><dd>${fmtLen(s.m)}</dd>`).join('')}</dl></div></div>
+  <label class="fld"><span>Name it</span><input id="msN" placeholder="e.g. Kitchen wall width"></label>${fBtn('msJ','Save to job',jobName(jobId),'No job','jobs')}
+  <div class="acts"><button class="btn blue" id="msS">${ico('check',18,2.2)}Save</button><button class="btn ghost" id="msSh">${ico('wa',18)}Share</button></div><button class="btn ghost" id="msA" style="margin-top:10px">${ico('ruler',18)}Measure again</button></div>`,{full:true});
+  $('#msJ').onclick=async()=>{const v=await pick({title:'Save to which job?',options:jobOpts(),value:jobId});if(v!==undefined){jobId=v;setF('msJ',jobName(v),'No job')}};
+  $('#msS').onclick=()=>{S.measures=S.measures||[];const name=$('#msN').value.trim()||'Measurement';S.measures.unshift({id:uid(),at:Date.now(),jobId,label:name,value:fmtLen(tot),parts:items.map(s=>s.label+': '+fmtLen(s.m))});save();buzz(12);toast('Saved');closeSheet()};
+  $('#msSh').onclick=()=>shareText(`*${$('#msN').value.trim()||'Measurements'}* (${how})\n`+items.map(s=>`${s.label}: ${fmtLen(s.m)}`).join('\n')+`\nTotal: ${fmtLen(tot)}`);
+  $('#msA').onclick=()=>openMeasure();
+}
+const REFS=[['A4 long side',297],['A4 short side',210],['Bank card',85.6],['Standard brick',222],['Maxi brick',290],['Door height',2032],['Door width',813],['Tile 600',600],['Custom',0]];
+async function photoMeasure(url,fromScan){
+  const img=new Image();img.src=url;await img.decode();const IW=img.naturalWidth,IH=img.naturalHeight;
+  const st={ref:{a:{x:.3,y:.42},b:{x:.7,y:.42}},mm:297,refN:'A4 long side',ms:[{a:{x:.25,y:.6},b:{x:.75,y:.6}}],drag:null};
+  openSheet(`<div class="sh">${head('Measure from photo','Drag the yellow ends onto the reference, then the blue ends onto what you want to measure.')}
+  <div class="sugg" id="pmRef" style="margin:0 -18px 10px;padding:2px 18px">${REFS.map(([n,v])=>`<button data-r="${n}" class="${n===st.refN?'on':''}">${n}${v?' · '+(v>=1000?fmt(v/10)+' cm':v+' mm'):''}</button>`).join('')}</div>
+  <div class="pmw" id="pmW"><canvas id="pmC"></canvas></div>
+  <div class="card kv" id="pmR" style="margin-top:12px"></div>
+  <div class="acts"><button class="btn ghost" id="pmAdd">${ico('plus',18,2.2)}Add line</button><button class="btn ghost" id="pmUndo">${ico('undo',18)}Undo</button></div>
+  <button class="btn blue" id="pmOk" style="margin-top:10px">${ico('check',18,2.2)}Use these measurements</button>
+  <p class="fine" style="text-align:left">For accuracy, hold the phone square-on and keep the reference on the same surface as what you measure. Expect about ±3%.</p></div>`,{full:true,close:fromScan?resumeScan:null});
+  const cv=$('#pmC'),wrap=$('#pmW'),ctx=cv.getContext('2d');let CW=0,CH=0,dpr=Math.min(2,devicePixelRatio||1);
+  const size=()=>{CW=wrap.clientWidth;CH=Math.round(CW*IH/IW);if(CH>innerHeight*.55){CH=Math.round(innerHeight*.55);CW=Math.round(CH*IW/IH)}cv.style.width=CW+'px';cv.style.height=CH+'px';cv.width=CW*dpr;cv.height=CH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const pxLen=(l)=>Math.hypot((l.a.x-l.b.x)*IW,(l.a.y-l.b.y)*IH);const mmOf=l=>st.mm?pxLen(l)/pxLen(st.ref)*st.mm:0;
+  const lab=mm=>mm>=1000?fmt(mm/1000,2)+' m':mm>=100?fmt(mm/10,1)+' cm':fmt(mm,0)+' mm';
+  let loupe=null;
+  const draw=()=>{ctx.clearRect(0,0,CW,CH);ctx.drawImage(img,0,0,CW,CH);
+    const L1=(l,col,txt)=>{const A={x:l.a.x*CW,y:l.a.y*CH},B={x:l.b.x*CW,y:l.b.y*CH};ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+      for(const P of [A,B]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(P.x,P.y,11,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(P.x,P.y,6,0,7);ctx.fill()}
+      ctx.font='600 13px Inter, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const mx=(A.x+B.x)/2,my=(A.y+B.y)/2-20,tw=ctx.measureText(txt).width+20;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(mx-tw/2,my-13,tw,26,13):ctx.rect(mx-tw/2,my-13,tw,26);ctx.fill();ctx.fillStyle=col==='#FFC21A'?'#0B0C0E':'#fff';ctx.fillText(txt,mx,my+1)};
+    L1(st.ref,'#FFC21A',st.mm?st.refN:'Set size');st.ms.forEach((m,i)=>L1(m,'#2F5BFF',st.mm?lab(mmOf(m)):'?'));
+    if(loupe){const r=46,zx=loupe.x*CW,zy=loupe.y*CH,lx=Math.min(CW-r-4,Math.max(r+4,zx)),ly=zy>r*2.6?zy-r*1.8:zy+r*1.8;ctx.save();ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.clip();const z=3;ctx.drawImage(img,(loupe.x*IW)-(r/z)*IW/CW,(loupe.y*IH)-(r/z)*IH/CH,(2*r/z)*IW/CW,(2*r/z)*IH/CH,lx-r,ly-r,2*r,2*r);ctx.strokeStyle='#FFC21A';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx-10,ly);ctx.lineTo(lx+10,ly);ctx.moveTo(lx,ly-10);ctx.lineTo(lx,ly+10);ctx.stroke();ctx.restore();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(lx,ly,r,0,7);ctx.stroke()}
+    $('#pmR').innerHTML=`<div><span>Reference</span><b>${esc(st.refN)}${st.mm?' · '+lab(st.mm):''}</b></div>`+st.ms.map((m,i)=>`<div><span>Line ${i+1}</span><b style="color:var(--b)">${st.mm?lab(mmOf(m)):'Set reference'}</b></div>`).join('')};
+  size();draw();addEventListener('resize',()=>{size();draw()},{once:true});
+  const handles=()=>[[st.ref,'a'],[st.ref,'b'],...st.ms.flatMap(m=>[[m,'a'],[m,'b']])];
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/CW,y=(e.clientY-r.top)/CH;let best=null,bd=34;for(const [l,k] of handles()){const d=Math.hypot((l[k].x-x)*CW,(l[k].y-y)*CH);if(d<bd){bd=d;best=[l,k]}}if(!best)return;st.drag=best;cv.setPointerCapture(e.pointerId);loupe=best[0][best[1]];buzz(6);draw();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!st.drag)return;const r=cv.getBoundingClientRect();const p=st.drag[0][st.drag[1]];p.x=Math.max(0,Math.min(1,(e.clientX-r.left)/CW));p.y=Math.max(0,Math.min(1,(e.clientY-r.top)/CH));loupe=p;draw();e.preventDefault()});
+  const up=()=>{st.drag=null;loupe=null;draw()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  $('#pmRef').onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=REFS.find(x=>x[0]===b.dataset.r);if(r[1]){st.mm=r[1];st.refN=r[0]}else{const v=await askNumber('Reference length','mm');if(!v)return;st.mm=v;st.refN='Custom · '+v+' mm'}$$('#pmRef button').forEach(x=>x.classList.toggle('on',x===b));buzz(6);draw()};
+  $('#pmAdd').onclick=()=>{const y=.2+((st.ms.length*.13)%.6);st.ms.push({a:{x:.25,y},b:{x:.75,y}});draw();buzz(8)};
+  $('#pmUndo').onclick=()=>{if(st.ms.length>1)st.ms.pop();draw()};
+  $('#pmOk').onclick=()=>{if(!st.mm)return toast('Pick a reference first');measureResult(st.ms.map((m,i)=>({label:'Line '+(i+1),m:mmOf(m)/1000})),'From photo · reference: '+st.refN)};
+}
+function askNumber(title,unit){return new Promise(res=>{let done=false;S2.open(`<form class="sh" id="anF" novalidate>${fhead(title)}<label class="fld unit"><span>Length</span><input id="anV" type="number" inputmode="decimal" placeholder="0"><em>${unit}</em></label><button class="btn">Set</button></form>`,{close:()=>{if(!done)res(0)}});$('#anV').focus();$('#anF').onsubmit=e=>{e.preventDefault();done=true;const v=parseFloat($('#anV').value)||0;S2.close(true);res(v)}})}
+
+/* ---------- INSURANCE CLAIMS ---------- */
+const PERILS=['Storm / hail','Burst pipe / geyser','Fire / smoke','Lightning / power surge','Impact (vehicle or tree)','Theft / break-in','Accidental damage','Flood','Subsidence / landslip'];
+const CST=[['new','New'],['assessed','Assessed'],['submitted','Submitted'],['approved','Approved'],['repaired','Repaired'],['closed','Closed']];
+const cstL=s=>(CST.find(x=>x[0]===s)||CST[0])[1];
+const CVR={yes:['Covered','s-ok'],partial:['Partly covered','s-medium'],no:['Not covered','s-critical'],assessor:['Assessor to decide','s-low']};
+const insName=id=>S.insurers.find(i=>i.id===id)?.name||'No insurer';
+function openClaims(){
+  const draw=()=>{sc.innerHTML=`<div class="sh">${head('Insurance claims','Assess damage against each insurer’s own policy rules.',`<button class="btn sm" id="clNew">${ico('plus',18,2.2)}Claim</button>`)}
+    <button class="card inst" id="clIns" style="margin:0 0 14px"><span class="ico-t c-b">${ico('shield')}</span><div class="grow"><div class="t1">Insurers & policy rules</div><div class="t2">${S.insurers.length} insurer${S.insurers.length===1?'':'s'} · tap to edit their rules</div></div>${ico('chev',18)}</button>
+    <div class="card list">${S.claims.map(c=>`<button class="it" data-c="${c.id}">${c.before?.[0]?`<img class="thumb" src="${c.before[0]}" alt="">`:`<span class="ico-t c-y">${ico('claim')}</span>`}<div class="grow"><div class="t1">${esc(c.client||c.addr||'Claim')}</div><div class="t2">${esc(insName(c.insurerId))} · ${esc(c.peril)}</div></div><span class="chip cs-${c.status}">${cstL(c.status)}</span></button>`).join('')||'<div class="empty">No claims yet. Tap Claim to start one.</div>'}</div></div>`;
+    $('#clNew').onclick=()=>claimForm();$('#clIns').onclick=openInsurers;sc.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openClaim(b.dataset.c))};
+  openSheet('',{full:true});draw();
+}
+function openInsurers(){
+  openSheet(`<div class="sh">${head('Insurers',`Each insurer’s rules guide how ${BOT} assesses a claim.`,`<button class="btn sm" id="inNew">${ico('plus',18,2.2)}Insurer</button>`)}
+  <div class="card list">${S.insurers.map(i=>`<button class="it" data-i="${i.id}"><span class="ico-t" style="background:${i.color}22;color:${i.color}">${ico('shield')}</span><div class="grow"><div class="t1">${esc(i.name)}</div><div class="t2">${i.rules.length} rules · excess ${R(i.excess)}</div></div>${i.sample?'<span class="badge">Sample</span>':''}</button>`).join('')}</div>
+  <p class="fine" style="text-align:left">The sample insurers use typical South African home-cover rules for the demo. Rename them and paste the real insurer’s terms before using them with clients.</p>
+  <button class="btn ghost" id="inB" style="margin-top:4px">${ico('back',18)}Back to claims</button></div>`,{full:true});
+  $('#inNew').onclick=()=>insurerForm();$('#inB').onclick=openClaims;sc.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>insurerForm(S.insurers.find(x=>x.id===b.dataset.i)));
+}
+function insurerForm(ins){
+  const st={rules:structuredClone(ins?.rules||[['Walls & paint',''],['Like-for-like','Replace with items of the same kind and quality.'],['Wear and tear','Not covered.']])};
+  openSheet(`<form class="sh" id="inF" novalidate>${head(ins?'Edit insurer':'New insurer')}
+  <label class="fld"><span>Insurer name</span><input name="name" value="${esc(ins?.name)}" placeholder="e.g. the insurer you work with"></label>
+  <div class="grid2"><label class="fld unit"><span>Excess</span><input name="excess" type="number" inputmode="numeric" value="${esc(ins?.excess??2500)}" class="rp"><em class="pre">R</em></label><label class="fld unit"><span>Assessor above</span><input name="ass" type="number" inputmode="numeric" value="${esc(ins?.assessorOver??15000)}" class="rp"><em class="pre">R</em></label></div>
+  <div class="sec" style="margin-top:8px"><h2>Policy rules</h2><button type="button" id="inAdd">Add rule</button></div><div id="inR"></div>
+  <button class="btn" style="margin-top:14px">Save insurer</button>${ins?`<button type="button" class="btn ghost" id="inDel" style="margin-top:10px;color:var(--cr)">${ico('trash',18)}Delete insurer</button>`:''}</form>`,{full:true});
+  const drawR=()=>{$('#inR').innerHTML=st.rules.map(([a,r],i)=>`<div class="card rulec"><div class="row"><input data-a="${i}" value="${esc(a)}" placeholder="Area, e.g. Plug points"><button type="button" class="ib" data-rm="${i}" aria-label="Remove rule">${ico('trash',17)}</button></div><textarea data-r="${i}" rows="4" placeholder="What the policy says must be done">${esc(r)}</textarea></div>`).join('');
+    $$('#inR [data-a]').forEach(x=>x.oninput=()=>st.rules[+x.dataset.a][0]=x.value);$$('#inR [data-r]').forEach(x=>x.oninput=()=>st.rules[+x.dataset.r][1]=x.value);$$('#inR [data-rm]').forEach(x=>x.onclick=()=>{st.rules.splice(+x.dataset.rm,1);drawR()})};drawR();
+  $('#inAdd').onclick=()=>{st.rules.push(['','']);drawR();$$('#inR [data-a]').pop().focus()};
+  $('#inDel')&&($('#inDel').onclick=()=>{S.insurers=S.insurers.filter(x=>x!==ins);save();openInsurers()});
+  $('#inF').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const name=String(f.get('name')).trim();if(!name)return toast('Enter the insurer name');
+    const o={name,excess:+f.get('excess')||0,assessorOver:+f.get('ass')||0,rules:st.rules.filter(([a,r])=>a.trim()||r.trim()).map(([a,r])=>[a.trim(),r.trim()])};
+    if(ins)Object.assign(ins,o,{sample:false});else S.insurers.push({id:uid(),color:['#2F5BFF','#12B76A','#F76B15','#8B5CF6'][S.insurers.length%4],...o});save();buzz(12);toast('Insurer saved');openInsurers()};
+}
+function claimForm(c){
+  const st={ins:c?.insurerId||S.insurers[0]?.id||'',peril:c?.peril||PERILS[1],date:c?.date||today(),job:c?.jobId||''};
+  openSheet(`<form class="sh" id="cfF" novalidate>${head(c?'Edit claim':'New claim')}
+  ${fBtn('cfI','Insurer',insName(st.ins),'Choose insurer','shield')}
+  <div class="grid2"><label class="fld"><span>Policy number</span><input name="policy" value="${esc(c?.policy)}" placeholder="e.g. HP-204118"></label><label class="fld"><span>Claim number</span><input name="claimNo" value="${esc(c?.claimNo)}" placeholder="If issued"></label></div>
+  <div class="grid2"><label class="fld"><span>Client</span><input name="client" value="${esc(c?.client)}" placeholder="Client name"></label><label class="fld"><span>Client phone</span><input name="phone" type="tel" inputmode="tel" value="${esc(c?.phone)}" placeholder="082 000 0000"></label></div>
+  <label class="fld"><span>Property address</span><input name="addr" value="${esc(c?.addr)}" placeholder="Street, suburb, town"></label>
+  <div class="grid2">${fBtn('cfP','What happened',st.peril,'Peril','alert')}${fBtn('cfD','Date of loss',fmtD(st.date),'Select','cal')}</div>
+  ${fBtn('cfJ','Link to job',jobName(st.job),'No job','jobs')}
+  <label class="fld"><span>Notes</span><textarea name="notes" rows="3" placeholder="What the client reported, when it happened, what you saw">${esc(c?.notes)}</textarea></label>
+  <button class="btn" style="margin-top:6px">${c?'Save claim':'Create claim'}</button></form>`,{full:true});
+  $('#cfI').onclick=async()=>{const v=await pick({title:'Insurer',options:S.insurers.map(i=>({v:i.id,l:i.name,sub:i.rules.length+' rules'})),value:st.ins});if(v){st.ins=v;setF('cfI',insName(v))}};
+  $('#cfP').onclick=async()=>{const v=await pick({title:'What happened?',options:PERILS.map(p=>({v:p})),value:st.peril});if(v){st.peril=v;setF('cfP',v)}};
+  $('#cfD').onclick=async()=>{const v=await pickDate('Date of loss',st.date);if(v!==undefined){st.date=v;setF('cfD',fmtD(v),'Select')}};
+  $('#cfJ').onclick=async()=>{const v=await pick({title:'Link to job',options:jobOpts(),value:st.job});if(v!==undefined){st.job=v;setF('cfJ',jobName(v),'No job')}};
+  $('#cfF').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const o={insurerId:st.ins,peril:st.peril,date:st.date,jobId:st.job,policy:String(f.get('policy')).trim(),claimNo:String(f.get('claimNo')).trim(),client:String(f.get('client')).trim(),phone:String(f.get('phone')).trim(),addr:String(f.get('addr')).trim(),notes:String(f.get('notes')).trim()};
+    if(!o.client&&!o.addr)return toast('Add the client or address');let id;if(c){Object.assign(c,o);id=c.id}else{id=uid();S.claims.unshift({id,status:'new',before:[],after:[],at:Date.now(),...o})}save();buzz(12);openClaim(id)};
+}
+function claimTotals(c){const ins=S.insurers.find(i=>i.id===c.insurerId)||{excess:0,assessorOver:0};const it=c.assess?.items||[];const value=it.reduce((n,x)=>n+(+x.total_zar||0),0);const cov=it.reduce((n,x)=>n+(x.covered==='no'?0:+(x.covered_zar??x.total_zar)||0),0);const pays=Math.max(0,cov-(+ins.excess||0));return{value,cov,excess:+ins.excess||0,pays,client:value-pays,assessor:cov>(+ins.assessorOver||Infinity)||it.some(x=>x.covered==='assessor')}}
+function openClaim(id){
+  const c=S.claims.find(x=>x.id===id);if(!c)return;const ins=S.insurers.find(i=>i.id===c.insurerId);const T=claimTotals(c);
+  const ph=(arr,key)=>`<div class="phs">${arr.map((p,i)=>`<span class="ph"><img src="${p}" alt=""><button type="button" data-rm="${key}:${i}" aria-label="Remove">${ico('x',14,2.4)}</button></span>`).join('')}${arr.length<4?`<button type="button" class="ph add" data-add="${key}">${ico('camera',22)}<small>Add</small></button>`:''}</div>`;
+  openSheet(`<div class="sh"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="grow"><h2>${esc(c.client||c.addr||'Claim')}</h2><div class="t2" style="margin-top:4px">${esc(insName(c.insurerId))}</div></div><button class="chip cs-${c.status}" id="clSt" style="height:32px">${cstL(c.status)} ${ico('chev',12,2.4)}</button></div>
+  <div class="card kv" style="margin-top:14px">${[['Peril',c.peril],['Date of loss',fmtD(c.date)||'—'],['Policy no.',c.policy||'—'],['Claim no.',c.claimNo||'—'],['Address',c.addr||'—'],['Phone',c.phone||'—']].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
+  <div class="sec"><h2>Damage photos (before)</h2></div>${ph(c.before,'before')}
+  <div class="sec"><h2>After repair</h2></div>${ph(c.after,'after')}
+  ${c.before.length&&c.after.length?`<div class="sec"><h2>Before / after</h2></div><div class="ba" id="ba"><img src="${c.after[0]}" alt="After"><div class="bab" style="clip-path:inset(0 50% 0 0)"><img src="${c.before[0]}" alt="Before"></div><span class="bal">Before</span><span class="bar2">After</span><i class="bah" style="left:50%"></i><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div>`:''}
+  <div class="sec"><h2>Assessment</h2>${c.assess?`<span class="t2">${new Date(c.assess.at).toLocaleDateString('en-ZA',{day:'numeric',month:'short'})}</span>`:''}</div>
+  ${c.assess?`<div class="card" style="padding:16px"><p style="margin:0 0 12px">${esc(c.assess.summary||'')}</p><div class="kv tot">${[['Claim value',R(T.value)],['Covered',R(T.cov)],['Excess',R(T.excess)],['Insurer pays',R(T.pays)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>${T.assessor?`<div class="adv warn" style="margin-top:10px">An assessor must approve this claim before work starts.</div>`:''}</div>
+   ${(c.assess.items||[]).map((x,i)=>`<div class="card fd ${i===0?'open':''}"><button><span class="n" style="background:${x.covered==='no'?'var(--cr)':x.covered==='partial'?'var(--y)':x.covered==='assessor'?'var(--b)':'var(--g)'};color:${x.covered==='partial'?'#0B0C0E':'#fff'}">${i+1}</span><div class="grow"><div class="t1">${esc(x.label)}</div><div class="t2">${esc(x.rule||'')}</div></div><span class="chip ${(CVR[x.covered]||CVR.assessor)[1]}">${(CVR[x.covered]||CVR.assessor)[0]}</span></button><div class="body"><h4>Damage</h4><p>${esc(x.damage||'')}</p>${x.cause?`<h4>Cause</h4><p>${esc(x.cause)}</p>`:''}<h4>Why</h4><p>${esc(x.reason||'')}</p>${(x.scope||[]).length?`<h4>Scope of work (per policy)</h4><ol>${x.scope.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}${(x.materials||[]).length?`<h4>Materials</h4><div class="mats">${x.materials.map(m=>`<div class="mrow"><div class="grow"><div class="t1" style="white-space:normal">${esc(m.item)}</div><div class="t2">${esc(m.qty||'')}</div></div><b>${+m.zar?R(m.zar):''}</b></div>`).join('')}</div>`:''}<div class="mrow tot" style="margin-top:8px"><div class="grow">Item total${+x.labour_hours?` (incl. ${fmt(x.labour_hours,1)} h labour)`:''}</div><b>${R(x.total_zar)}</b></div></div></div>`).join('')}
+   ${c.assess.exclusions?`<div class="card" style="padding:14px 16px;margin-bottom:10px"><div class="t2">Exclusions</div><p style="margin:4px 0 0">${esc(c.assess.exclusions)}</p></div>`:''}`:`<div class="empty card">No assessment yet. Add damage photos, then let ${BOT} check them against ${esc(insName(c.insurerId))}’s rules.</div>`}
+  <button class="btn blue" id="clAs" style="margin-top:12px">${FM(30)}${c.assess?'Re-assess':'Assess'} with ${BOT}</button>
+  <div class="acts"><button class="btn ghost" id="clSh">${ico('wa',18)}Claim report</button><button class="btn ghost" id="clEd">${ico('edit',18)}Edit</button></div>
+  <button class="btn ghost" id="clDel" style="margin-top:10px;color:var(--cr)">${ico('trash',18)}Delete claim</button><button class="btn ghost" id="clB" style="margin-top:10px">${ico('back',18)}All claims</button></div>`,{full:true});
+  sc.querySelectorAll('.fd>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+  sc.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>filePick(async f=>{c[b.dataset.add].push(await readImg(f,800));if(b.dataset.add==='after'&&c.status==='approved')c.status='repaired';save();openClaim(id)},true));
+  sc.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.rm.split(':');c[k].splice(+i,1);save();openClaim(id)});
+  const ba=$('#ba');if(ba){const r=ba.querySelector('input');r.oninput=()=>{ba.querySelector('.bab').style.clipPath=`inset(0 ${100-r.value}% 0 0)`;ba.querySelector('.bah').style.left=r.value+'%'}}
+  $('#clSt').onclick=async()=>{const v=await pick({title:'Claim status',options:CST.map(([v,l])=>({v,l})),value:c.status});if(v){c.status=v;save();openClaim(id)}};
+  $('#clEd').onclick=()=>claimForm(c);$('#clB').onclick=openClaims;$('#clDel').onclick=()=>{S.claims=S.claims.filter(x=>x!==c);save();openClaims();toast('Claim deleted')};
+  $('#clSh').onclick=()=>shareText(claimText(c));
+  $('#clAs').onclick=()=>assessClaim(c);
+}
+const CLAIM_P=(ins,c)=>`You are assessing a home insurance claim on a South African property for the insurer "${ins.name}". Peril reported: ${c.peril}. Date of loss: ${c.date||'not given'}. Crew notes: ${c.notes||'none'}.
+The insurer's policy rules. Apply them strictly and name the rule you used for each item:
+${ins.rules.map(([a,r],i)=>`${i+1}. ${a}: ${r}`).join('\n')}
+Excess: R${ins.excess}. Assessor approval needed above R${ins.assessorOver}.
+Study the damage photos. Return JSON only:
+{"summary":"2 sentences: what happened and the recommendation","items":[{"label":"2-5 words","damage":"what is damaged and how badly","cause":"likely cause and whether it is consistent with the reported peril","covered":"yes|partial|no|assessor","reason":"why, referring to the rule","rule":"rule name used","scope":["repair steps exactly as this insurer's rules require"],"materials":[{"item":"SA product","qty":"","zar":0}],"labour_hours":0,"total_zar":0,"covered_zar":0}],"exclusions":"anything excluded (wear and tear, maintenance, pre-existing) and why","assessor_notes":"what an assessor should verify"}
+Use realistic current SA prices; labour about R350-R450 per hour unless the rules cap it. Be strict on wear and tear, gradual deterioration and maintenance exclusions. If a photo does not show damage, say so.`;
+async function assessClaim(c){
+  const ins=S.insurers.find(i=>i.id===c.insurerId);if(!ins)return toast('Choose an insurer first');if(!c.before.length)return toast('Add at least one damage photo first');
+  if(!aiOn())return openAISetup(()=>assessClaim(c));
+  const b=$('#clAs');b.innerHTML=`${FM(30,'talk')}${BOT} is assessing against ${esc(ins.name)}’s rules…`;b.disabled=true;
+  try{const j=pj(await ask({system:KB,prompt:CLAIM_P(ins,c),images:c.before.slice(0,3).map(u=>u.split(',')[1]),json:true,smart:!!S.settings.accurate,max:3500,timeout:60000}));
+    c.assess={at:Date.now(),summary:j.summary||'',items:(j.items||[]).map(x=>({...x,covered:String(x.covered||'assessor').toLowerCase(),scope:Array.isArray(x.scope)?x.scope:[],materials:Array.isArray(x.materials)?x.materials:[]})),exclusions:j.exclusions||'',assessor_notes:j.assessor_notes||''};
+    if(c.status==='new')c.status='assessed';save();buzz([10,40,10]);openClaim(c.id)}
+  catch(e){toast(aiMsg(e));b.disabled=false;b.innerHTML=`${FM(30)}Try again`}
+}
+function claimText(c){const ins=S.insurers.find(i=>i.id===c.insurerId);const T=claimTotals(c);
+  return `*CLAIM REPORT*\nInsurer: ${ins?.name||'—'}\nPolicy: ${c.policy||'—'} · Claim: ${c.claimNo||'—'}\nClient: ${c.client||'—'} ${c.phone||''}\nProperty: ${c.addr||'—'}\nPeril: ${c.peril} · Date of loss: ${fmtD(c.date)||'—'}\nStatus: ${cstL(c.status)}\n\n`+(c.assess?`${c.assess.summary}\n\n`+c.assess.items.map((x,i)=>`${i+1}. *${x.label}* — ${(CVR[x.covered]||CVR.assessor)[0]}\nDamage: ${x.damage||''}\nRule: ${x.rule||''} — ${x.reason||''}\nScope:${(x.scope||[]).map((s,k)=>`\n  ${k+1}) ${s}`).join('')}\nTotal: ${R(x.total_zar)}`).join('\n\n')+`\n\nClaim value: ${R(T.value)}\nCovered: ${R(T.cov)}\nExcess: ${R(T.excess)}\nInsurer pays: ${R(T.pays)}${T.assessor?'\nAssessor approval required.':''}${c.assess.exclusions?'\n\nExclusions: '+c.assess.exclusions:''}${c.assess.assessor_notes?'\nAssessor notes: '+c.assess.assessor_notes:''}`:'Not assessed yet.')+`\n\nPhotos: ${c.before.length} before, ${c.after.length} after.\n— ${S.user?.name||''}${S.user?.co?', '+S.user.co:''} via Plumb`}
+
+/* ---------- MANDLA'S VOICE: natural AI voice (Groq Orpheus / Gemini TTS) with phone-voice fallback ---------- */
+const VO={q:[],audio:new Audio(),gen:0,speaking:false,src:''};
+const GEM_TTS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+function pcmToWav(b){const n=b.length,h=new ArrayBuffer(44),v=new DataView(h),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n,true);return new Blob([h,b],{type:'audio/wav'})}
+async function ttsClip(text){
+  if(!aiOn()||S.settings.voiceMode==='phone')return null;
+  if(S.ai.provider==='groq'){const r=await fetch('https://api.groq.com/openai/v1/audio/speech',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+S.ai.key},body:JSON.stringify({model:'canopylabs/orpheus-v1-english',voice:S.settings.voice2||'daniel',input:text.slice(0,200),response_format:'wav'})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new AIErr(j?.error?.message||'Voice error '+r.status,r.status)}return URL.createObjectURL(await r.blob())}
+  if(S.ai.provider==='gemini'){const list=[...new Set([S.ai.tts,...GEM_TTS].filter(Boolean))];let last;
+    for(const m of list){for(const fmt3 of (/^gemini-2/.test(m)?[false]:[true,false])){
+      const vc=fmt3?{voice:S.settings.voiceG||'Achird'}:{prebuiltVoiceConfig:{voiceName:S.settings.voiceG||'Achird'}};
+      const part=fmt3?{text,speech_metadata:{style:'warm, relaxed, friendly South African builder; natural conversational pace'}}:{text};
+      try{const r=await fetch(`${GEM}/models/${m}:generateContent?key=${encodeURIComponent(S.ai.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[part]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:vc}}})});
+        const j=await r.json().catch(()=>({}));if(!r.ok){last=new AIErr(j?.error?.message||'Voice error',r.status);if(r.status===404||r.status===400)continue;throw last}
+        const p=(j.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data);const d=p&&(p.inlineData||p.inline_data);if(!d)continue;
+        const bin=Uint8Array.from(atob(d.data),ch=>ch.charCodeAt(0));if(S.ai.tts!==m){S.ai.tts=m;save()}
+        const blob=bin[0]===82&&bin[1]===73?new Blob([bin],{type:'audio/wav'}):/mp3|mpeg/.test(d.mimeType||d.mime_type||'')?new Blob([bin],{type:'audio/mpeg'}):pcmToWav(bin);return URL.createObjectURL(blob)}catch(e){last=e;if(e.status===429||e.status===401||e.status===403)throw e}}}
+    throw last||new AIErr('No voice model available')}
+  return null;
+}
+function chunks(t,max){const s=clean(t).replace(/•/g,'').replace(/\n+/g,'. ').match(/[^.!?]+[.!?]*/g)||[t];const out=[];let cur='';for(const x of s){const y=x.trim();if(!y)continue;if((cur+' '+y).length>max&&cur){out.push(cur.trim());cur=y}else cur+=' '+y}if(cur.trim())out.push(cur.trim());return out.flatMap(c=>c.length>max?c.match(new RegExp('.{1,'+max+'}(\\s|$)','g')):[c])}
+function phoneVoice(){const vs=speechSynthesis.getVoices();const en=vs.filter(v=>/^en/i.test(v.lang));const score=v=>(/en[-_]ZA/i.test(v.lang)?40:/en[-_]GB/i.test(v.lang)?25:/en[-_](AU|IE)/i.test(v.lang)?20:10)+(/natural|neural|enhanced|premium|online/i.test(v.name)?30:0)+(/google/i.test(v.name)?12:0)+(/male|daniel|george|james|ryan|guy/i.test(v.name)?6:0);return en.sort((a,b)=>score(b)-score(a))[0]||null}
+function speakPhone(t){return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(t));u.voice=phoneVoice();u.rate=1.04;u.pitch=.95;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}})}
+async function speak(text,onState){
+  stopVoice();const g=++VO.gen;VO.speaking=true;onState&&onState(true);setTalk(true);
+  try{const parts=chunks(text,S.ai.provider==='groq'?190:420);let next=null;
+    if(aiOn()&&S.settings.voiceMode!=='phone'&&S.ai.provider!=='claude'){
+      try{next=ttsClip(parts[0]);for(let i=0;i<parts.length;i++){const url=await next;if(g!==VO.gen)return;next=i+1<parts.length?ttsClip(parts[i+1]):null;if(!url)throw new Error('no audio');VO.audio.src=url;VO.src='ai';await VO.audio.play();await new Promise(r=>{VO.audio.onended=VO.audio.onerror=r});URL.revokeObjectURL(url);if(g!==VO.gen)return}return}
+      catch(e){if(g!==VO.gen)return;if(!VO.warned){VO.warned=1;toast('Natural voice not available on your key, using the phone voice')}}}
+    VO.src='phone';await speakPhone(text);
+  }finally{if(g===VO.gen){VO.speaking=false;setTalk(false);onState&&onState(false)}}
+}
+function stopVoice(){VO.gen++;try{VO.audio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}VO.speaking=false;setTalk(false)}
+function setTalk(on){$$('.sh .av .fm, #fab .fm').forEach(f=>f.classList.toggle('talk',on))}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(onPart){return new Promise((res,rej)=>{if(!SR)return rej(new Error('Voice typing is not supported here'));const r=new SR();r.lang='en-ZA';r.interimResults=true;r.maxAlternatives=1;let fin='';
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;fin=t;onPart&&onPart(t)};r.onerror=e=>{if(e.error==='no-speech')res('');else rej(new Error(e.error==='not-allowed'?'Microphone permission is off for Plumb':'Could not hear you ('+e.error+')'))};r.onend=()=>res(fin.trim());VO.rec=r;r.start()})}
+function testVoice(){speak(`Howzit ${(S.user?.name||'').split(' ')[0]}, I'm ${BOT}. Let's sort out that site together.`)}
+
+/* ---------- Mandla: more knowledge ---------- */
+const KB2=`
+More of what you know well:
+- Building standards in practice: habitable rooms at least 2.4 m floor to ceiling; stairs with risers at most 200 mm and treads at least 250 mm; balustrades at least 1 m high with no gap over 100 mm; safety glazing in doors and within 800 mm of floor level (SANS 10400-N, SANS 10137); habitable rooms need natural light and ventilation of at least 10% and 5% of floor area; smoke and fire separation per Part T.
+- Masonry: single-storey strip foundations typically 600 x 200 mm in 15–20 MPa concrete on good ground; 140 mm, 220 mm and 280 mm wall thicknesses; brickforce every 4 courses; DPC at least 150 mm above ground; lintels over every opening with 150–225 mm bearing; movement joints in long walls.
+- Concrete: 25 MPa slabs on 250-micron DPM over compacted fill; cure for 7 days; mesh ref 193 or 245 on spacers.
+- Roofs: IBR at least 5° pitch, corrugated at least 10°, concrete tiles usually 17.5°–26°; SA pine treated to H2 indoors and H3 outdoors; trusses need an engineer's sign-off; anchor straps on every truss; insulation per SANS 10400-XA by climate zone.
+- Plaster and paint: 1:5 cement–sand plaster about 12–15 mm; let it cure before painting; alkali-resistant primer on new plaster; efflorescence means moisture.
+- Waterproofing: torch-on membranes on flat concrete roofs with at least 1:40 fall; shower waterproofing under tiles with bandage at corners; parapets need a capping and flashing.
+- Plumbing: geysers with drip tray, vacuum breakers and a pressure control valve (SANS 10254); typical domestic pressure 400–600 kPa; drains at least 1:60 fall for 110 mm pipe.
+- Electrical: earth leakage at 30 mA; CoC on alteration or sale; no work on fixed wiring by unregistered people.
+- Home insurance in SA: claims cover sudden and accidental damage from insured perils (storm, burst pipe, fire, lightning, impact, theft). Wear and tear, gradual deterioration, lack of maintenance and pre-existing damage are excluded. Repairs are like-for-like; upgrades are betterment paid by the client. The excess is deducted. Large claims need an assessor; before and after photos and itemised quotes are standard. Resultant damage (for example a ceiling ruined by a burst geyser) is usually covered even when the cause (an old geyser) is a maintenance item. SASRIA covers riot and civil unrest damage.
+- Costing: give itemised materials and labour; typical SA labour rates R300–R550 per day for general workers, R450–R900 per day for skilled trades.`;
+function chatSys(){const ins=(S.insurers||[]).map(i=>`${i.name} (excess R${i.excess}): `+i.rules.map(([a,r])=>`${a}: ${r}`).join(' | ')).join('\n');return CHAT_SYS+KB2+(ins?`\nInsurer profiles saved in this app. When a question is about a claim or an insurer, follow that insurer's rules exactly:\n${ins}`:'')}
+
+/* ---------- form header helper ---------- */
+const fhead=t=>`<div class="fh"><h2>${esc(t)}</h2></div>`;
 
 /* ---------- boot ---------- */
 updFab();
